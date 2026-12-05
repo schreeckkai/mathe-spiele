@@ -438,7 +438,6 @@ function renderGame() {
   resetBtn.onclick = function () { loadLevel(state.levelIdx); };
 
   app.appendChild(root);
-  if (state.won) showWinModal();
 }
 
 function padBtn(pad, label, dir) {
@@ -529,6 +528,7 @@ function attachDrag(e, i) {
 }
 
 function showWinModal() {
+  if (!state.won) return;
   var old = document.querySelector(".overlay");
   if (old) old.remove();
   var par = PAR_DATA[state.levelIdx];
@@ -575,6 +575,8 @@ function showWinModal() {
 }
 
 function render() {
+  var oldOverlay = document.querySelector(".overlay");
+  if (oldOverlay) oldOverlay.remove();
   if (state.screen === "start") renderStart();
   else if (state.screen === "select") renderSelect();
   else renderGame();
