@@ -10,6 +10,7 @@ Zielgruppe: Schüler:innen (aktuell v. a. Klasse 5–10) und Patenkinder. Einsat
 |---|---|---|
 | Mathe-Racer (Retrowave) | Retrowave, Stand 15.11.2026 | [Mathe_Racer_Retrowave.html](Mathe_Racer_Retrowave.html) |
 | Rechen-Schlange | V2, Stand 15.11.2026 | [Rechen_Schlange_V2.html](Rechen_Schlange_V2.html) |
+| Parkplatz-Puzzle | 360 Level, Stand 05.12.2026 | [Parkplatz_Puzzle.html](Parkplatz_Puzzle.html) |
 
 Zum Testen: Datei im Link öffnen → `Raw`-Ansicht → herunterladen und im Browser öffnen.
 
@@ -40,6 +41,9 @@ const TRACKS = {
 **Themen:** `add1` (bis 20), `add2` (bis 100), `mul` (Einmaleins), `div`, `mix`, `percent` (Prozent & Größen), weitere Generatoren mit kompetitiven Distraktoren.
 
 **Anpassen:** analog über das Objekt `MODES` im `<script>`-Block.
+
+### 🚗 Parkplatz-Puzzle
+[`Parkplatz_Puzzle.html`](Parkplatz_Puzzle.html) – Parkplatz-Schiebepuzzle im Rush-Hour-Prinzip für Kinder: Autos und Lkw nur vorwärts/rückwärts schieben, bis das rote Auto die Ausfahrt rechts erreicht. 360 feste, per BFS-Solver generierte und auf Lösbarkeit geprüfte Level in 6 Stufen (1 bis 31 Züge), Sterne pro Level, Zug-zurück, Touch-Steuerung (ziehen oder Pfeiltasten), Fortschritt lokal im Browser. Kein Aufgaben-Generator, eigenes kinderfreundliches Design.
 
 ## Neue Spiele aus Vorlagen ableiten
 
