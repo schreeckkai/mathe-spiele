@@ -305,6 +305,10 @@
 
   // Eingebaute Rechen-Themen (Generatoren)
   const BUILTIN = {
+    add0: { name: 'Plus bis 10', sub: 'Klasse 1 · erste Aufgaben', next: () => {
+      const a = rnd(9) + 1, b = rnd(10 - a) + 1;
+      return q(`${a} + ${b}`, a + b);
+    }},
     add1: { name: 'Addition', sub: 'bis 20 · Klasse 1–2', next: () => {
       const a = rnd(11) + 2, b = rnd(20 - a) + 1;
       return q(`${a} + ${b}`, a + b);
