@@ -1,0 +1,416 @@
+
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Muster-Knacker</title>
+<style>
+  :root {
+    --bg: #0a0c10; --panel: #0e1218; --panel2: #12161d;
+    --text: #e8ecf1; --dim: #8a93a3; --teal: #5CD0B3;
+    --green: #83C167; --yellow: #FFD35A; --red: #FC6255;
+    --blue: #58C4DD; --gold: #F0AC5F; --violet: #B18CD9; --brown: #644533;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; -webkit-user-select: none; user-select: none;
+  }
+  header { width: 100%; max-width: 560px; padding: 14px 16px 4px; display: flex; align-items: baseline; justify-content: space-between; }
+  .brand { font-size: 20px; color: var(--brown); font-weight: 700; letter-spacing: 1px; }
+  h1 { font-size: 22px; }
+  .hud { width: 100%; max-width: 560px; padding: 6px 16px; display: flex; justify-content: space-between; font-size: 15px; color: var(--dim); }
+  .hud b { color: var(--teal); }
+  #stage { width: 100%; max-width: 560px; padding: 10px 16px; }
+  .seq {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    background: var(--panel); border-radius: 12px; padding: 16px 10px; min-height: 120px;
+    align-items: center; align-content: center;
+  }
+  .tile {
+    width: 64px; height: 64px; border-radius: 12px; background: var(--panel2);
+    border: 2px solid #232a35; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 700; flex: 0 0 auto;
+  }
+  .tile.qmark { border-style: dashed; border-color: var(--gold); color: var(--gold); font-size: 34px; }
+  .tile.ghost { opacity: .35; border-style: dashed; }
+  .row-label { width: 100%; text-align: center; color: var(--dim); font-size: 13px; margin-bottom: 4px; }
+  #options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+  button.opt {
+    width: 64px; height: 64px; border-radius: 12px; background: var(--panel2);
+    border: 2px solid #232a35; color: var(--text); font-size: 26px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: border-color .15s, transform .1s;
+  }
+  button.opt:hover { border-color: var(--teal); }
+  button.opt:active { transform: scale(.93); }
+  .controls { margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button.ui {
+    background: var(--panel2); border: 1px solid #232a35; color: var(--dim);
+    border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button.ui:hover { color: var(--text); border-color: var(--teal); }
+  #feedback { text-align: center; font-size: 15px; min-height: 22px; margin-top: 10px; font-weight: 600; }
+  .overlay { position: fixed; inset: 0; background: rgba(10,12,16,.9); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .card { background: var(--panel2); border-radius: 14px; padding: 28px; max-width: 420px; width: 100%; }
+  .card h2 { font-size: 24px; margin-bottom: 6px; }
+  .card p { color: var(--dim); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  button.level {
+    background: var(--panel); border: 1px solid #232a35; color: var(--text);
+    border-radius: 10px; padding: 14px 10px; font-size: 15px; font-weight: 600;
+    text-align: left; cursor: pointer;
+  }
+  button.level small { display: block; font-weight: 400; color: var(--dim); font-size: 12px; margin-top: 2px; }
+  button.level:hover { border-color: var(--teal); }
+  button.primary {
+    width: 100%; background: var(--teal); color: #06231b; border: none;
+    border-radius: 10px; padding: 14px; font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  .score-line { font-size: 17px; margin-bottom: 18px; }
+  .score-line b { color: var(--gold); }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Muster-Knacker</h1>
+  <span class="brand">Kai's Spiele</span>
+</header>
+<div class="hud">
+  <span>Runde: <b id="round">1</b></span>
+  <span>Punkte: <b id="score">0</b></span>
+  <span> Serie: <b id="streak">0</b> 🔥</span>
+  <button class="ui" id="menuBtn" type="button">Menü</button>
+</div>
+<div id="stage">
+  <div class="seq" id="seq"></div>
+  <div id="options"></div>
+  <div id="feedback"></div>
+  <div class="controls">
+    <button class="ui" id="nextBtn" type="button" style="display:none">Nächste Runde ▶</button>
+  </div>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h2>Muster-Knacker</h2>
+    <p>Finde die Regel im Muster und wähle, was als Nächstes kommt. Je länger deine Serie, desto mehr Punkte!</p>
+    <div class="levels">
+      <button class="level" data-mode="mid">Knifflig<small>Zahlenreihen &amp; zwei Regeln im Wechsel</small></button>
+      <button class="level" data-mode="hard">Profi<small>wachsende Abstände · Form+Farbe · Potenzen</small></button>
+      <button class="level" data-mode="genie">Genie<small>Schachbrett-Logik &amp; verschachtelte Reihen</small></button>
+      <button class="level" data-mode="expert">Experte<small>verschränkte Doppelreihen · ohne Hilfe</small></button>
+    </div>
+    <button class="primary" id="startBtn" type="button">Los geht's (Knifflig)!</button>
+    <p class="hint">Muster sind das Herzstück aller Mathematik: Wer Muster erkennt, kann vorhersagen, was als Nächstes kommt, ohne alles auszurechnen.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="win">
+  <div class="card">
+    <h2>Muster-Meister!</h2>
+    <p>Du hast 10 Muster in Folge geknackt. Respekt!</p>
+    <div class="score-line">Punkte: <b id="winScore">0</b></div>
+    <button class="primary" id="againBtn" type="button">Nochmal</button>
+    <button class="ui" id="toMenuBtn" type="button" style="width:100%;margin-top:10px">Level wählen</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const COLORS = { red: '#FC6255', teal: '#5CD0B3', gold: '#F0AC5F', blue: '#58C4DD', violet: '#B18CD9', green: '#83C167' };
+  const SHAPES = ['●', '▲', '■', '★', '◆', '♥'];
+  const rnd = n => Math.floor(Math.random() * n);
+  const pick = a => a[rnd(a.length)];
+
+  let mode, round, score, streak, cur, solved, chosen;
+
+  // ---------- Muster-Generatoren ----------
+  // Jeder Generator liefert: seq (sichtbare Kacheln als {label, color, big}),
+  // answer (nächste Kachel), distractoren (2 falsche)
+  const GEN = {
+    mid: () => {
+      const kind = rnd(2);
+      if (kind === 0) {
+        // zwei Regeln abwechselnd: +2, x2, +2, x2 ...
+        let v = rnd(2) + 1;
+        const seq = [];
+        for (let i = 0; i < 5; i++) {
+          seq.push({ label: String(v), color: COLORS.blue });
+          v = (i % 2 === 0) ? v * 2 : v + 2;
+        }
+        const answer = { label: String(v), color: COLORS.blue };
+        return { seq, answer, wrong: [
+          { label: String(v + 2), color: COLORS.blue },
+          { label: String(v * 2), color: COLORS.blue }
+        ], hint: 'Vielleicht gelten zwei Regeln im Wechsel?' };
+      }
+      // Zahlen: +d, -d, x2 (schneller getaktet, größere Startwerte)
+      const ops = [
+        { f: a => a + pick([7, 9, 12]), t: 'immer +d' },
+        { f: a => a - pick([4, 6]), t: 'immer -d' },
+        { f: a => a * 2 - 1, t: 'verdoppeln, minus 1' }
+      ];
+      const op = pick(ops);
+      let v = rnd(4) + 2;
+      const seq = [];
+      for (let i = 0; i < 5; i++) { seq.push({ label: String(v), color: COLORS.blue }); v = op.f(v); }
+      const answer = { label: String(v), color: COLORS.blue };
+      const wrong = [
+        { label: String(v + pick([1, 2])), color: COLORS.blue },
+        { label: String(Math.max(1, v - pick([1, 2]))), color: COLORS.blue }
+      ];
+      return { seq, answer, wrong, hint: 'Was macht die Zahl von Schritt zu Schritt?' };
+    },
+    hard: () => {
+      const kind = rnd(4);
+      if (kind === 0) {
+        // Differenzen wachsen: +2, +4, +6 ...
+        let v = rnd(4) + 1, d = rnd(2) + 2;
+        const seq = [];
+        for (let i = 0; i < 5; i++) { seq.push({ label: String(v), color: COLORS.violet }); v += d; d += 2; }
+        const answer = { label: String(v), color: COLORS.violet };
+        return { seq, answer, wrong: [
+          { label: String(v + 2), color: COLORS.violet },
+          { label: String(v - 2), color: COLORS.violet }
+        ], hint: 'Schau dir die Abstände zwischen den Zahlen an – und deren Abstände!' };
+      }
+      if (kind === 1) {
+        // Quadratzahlen / Dreieckszahlen
+        const n0 = rnd(2) + 1;
+        const isSq = rnd(2) === 0;
+        const f = i => isSq ? (n0 + i) * (n0 + i) : (n0 + i) * (n0 + i + 1) / 2;
+        const seq = [];
+        for (let i = 0; i < 5; i++) seq.push({ label: String(f(i)), color: COLORS.gold });
+        const answer = { label: String(f(5)), color: COLORS.gold };
+        return { seq, answer, wrong: [
+          { label: String(f(5) + (isSq ? 2 * (n0 + 5) : n0 + 5)), color: COLORS.gold },
+          { label: String(f(5) - (n0 + 4)), color: COLORS.gold }
+        ], hint: 'Jede Zahl entsteht aus ihrer Position. Wie?' };
+      }
+      if (kind === 2) {
+        // Form UND Farbe wandern beide weiter
+        const s0 = rnd(SHAPES.length), c0 = rnd(Object.keys(COLORS).length);
+        const keys = Object.keys(COLORS);
+        const step = rnd(2) + 1;
+        const tile = i => ({ label: SHAPES[(s0 + i) % SHAPES.length], color: COLORS[keys[(c0 + i * step) % keys.length]] });
+        const seq = [];
+        for (let i = 0; i < 5; i++) seq.push(tile(i));
+        const answer = tile(5);
+        const wrong = [
+          { label: SHAPES[(s0 + 6) % SHAPES.length], color: COLORS[keys[(c0 + 5 * step) % keys.length]] },
+          { label: SHAPES[(s0 + 4) % SHAPES.length], color: COLORS[keys[(c0 + 6 * step) % keys.length]] }
+        ];
+        return { seq, answer, wrong, hint: 'Beobachte Form und Farbe getrennt – beide haben eigene Regeln!' };
+      }
+      // Potenzen: 3, 9, 27 … oder halbieren
+      const tri = rnd(2) === 0;
+      let v = tri ? (rnd(2) + 2) : (rnd(3) + 24) * 2;
+      const seq = [];
+      for (let i = 0; i < 5; i++) {
+        seq.push({ label: String(v), color: COLORS.red });
+        v = tri ? v * 3 : Math.round(v / 2);
+      }
+      const answer = { label: String(v), color: COLORS.red };
+      return { seq, answer, wrong: [
+        { label: String(tri ? v * 3 : Math.round(v / 2)), color: COLORS.red },
+        { label: String(tri ? Math.round(v / 3) : v + 2), color: COLORS.red }
+      ], hint: 'Wie verändert sich die Zahl? Ganz radikal?' };
+    },
+    genie: () => {
+      // Schachbrett-Muster als Mini-Raster, Frage: welche Kachel kommt an die ?-Stelle
+      const c1 = pick(Object.keys(COLORS)), c2 = pick(Object.keys(COLORS).filter(k => k !== c1));
+      const b = rnd(2) === 0;
+      const grid = [];
+      for (let r = 0; r < 3; r++) {
+        const row = [];
+        for (let c = 0; c < 3; c++) row.push(((r + c) % 2 === (b ? 0 : 1)) ? c1 : c2);
+        grid.push(row);
+      }
+      const ansColor = grid[2][2];
+      grid[2][2] = null;
+      const seq = grid.map(row => ({
+        row: true,
+        cells: row.map(k => k ? { color: COLORS[k] } : null)
+      }));
+      return {
+        grid: grid, seq: [],
+        answer: { color: COLORS[ansColor] },
+        wrong: [
+          { color: COLORS[c1 === ansColor ? c2 : c1] },
+          { color: COLORS[pick(Object.keys(COLORS).filter(k => k !== c1 && k !== c2))] }
+        ],
+        hint: 'Wie hängen Zeile und Spalte mit der Farbe zusammen?'
+      };
+    },
+    expert: () => {
+      const kind = rnd(2);
+      if (kind === 0) {
+        // verschränkte Doppelreihe: Positionen gerade/unge folgen je eigener Regel
+        const r1 = { start: rnd(3) + 1, f: pick([a => a + 3, a => a * 2]) };
+        const r2 = { start: rnd(5) + 10, f: pick([a => a - 2, a => a + 5]) };
+        const seq = [];
+        const vals = [];
+        let a = r1.start, b = r2.start;
+        for (let i = 0; i < 6; i++) {
+          const v = (i % 2 === 0) ? a : b;
+          vals.push(v);
+          seq.push({ label: String(v), color: i % 2 === 0 ? COLORS.blue : COLORS.gold });
+          if (i % 2 === 0) a = r1.f(a); else b = r2.f(b);
+        }
+        // Frage: 7. Position (Index 6, gerade → blaue Teilreihe); a wurde im Loop bereits weitergezählt
+        const answer = { label: String(a), color: COLORS.blue };
+        const wrong = [
+          { label: String(b), color: COLORS.gold },
+          { label: String(a + 1), color: COLORS.blue }
+        ];
+        return { seq, answer, wrong, hint: '' };
+      }
+      // zweite Differenz konstant + Startwert verdreht: 2, 3, 6, 11, 18, ?
+      const d0 = rnd(2) + 1, dd = rnd(2) + 2;
+      let v = rnd(2) + 1, d = d0;
+      const seq = [];
+      for (let i = 0; i < 5; i++) { seq.push({ label: String(v), color: COLORS.violet }); v += d; d += dd; }
+      const answer = { label: String(v), color: COLORS.violet };
+      return { seq, answer, wrong: [
+        { label: String(v + d), color: COLORS.violet },
+        { label: String(v - dd), color: COLORS.violet }
+      ], hint: '' };
+    }
+  };
+
+  // ---------- Darstellung ----------
+  function tileEl(t, cls) {
+    const d = document.createElement('div');
+    d.className = 'tile' + (cls ? ' ' + cls : '');
+    if (t) {
+      if (t.color && !t.label) d.style.background = t.color, d.style.borderColor = t.color;
+      else {
+        d.textContent = t.label;
+        d.style.color = t.color;
+        if (t.big) d.style.fontSize = '20px';
+      }
+    }
+    return d;
+  }
+
+  function render() {
+    const seqBox = document.getElementById('seq');
+    seqBox.innerHTML = '';
+    if (cur.grid) {
+      // Schachbrett-Modus
+      const lbl = document.createElement('div');
+      lbl.className = 'row-label'; lbl.textContent = cur.hint;
+      seqBox.appendChild(lbl);
+      cur.grid.forEach((row, r) => {
+        const rowEl = document.createElement('div');
+        rowEl.style.cssText = 'display:flex;gap:6px;margin:3px 0;width:100%;justify-content:center;';
+        row.forEach((k, c) => {
+          if (k === null) {
+            const q = document.createElement('div');
+            q.className = 'tile qmark'; q.textContent = '?';
+            rowEl.appendChild(q);
+          } else {
+            rowEl.appendChild(tileEl({ color: COLORS[k] }));
+          }
+        });
+        seqBox.appendChild(rowEl);
+      });
+    } else {
+      cur.seq.forEach(t => seqBox.appendChild(tileEl(t)));
+      const q = document.createElement('div');
+      q.className = 'tile qmark'; q.textContent = '?';
+      seqBox.appendChild(q);
+    }
+    // Optionen
+    const box = document.getElementById('options');
+    box.innerHTML = '';
+    const opts = [cur.answer, ...cur.wrong].sort(() => Math.random() - 0.5);
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      if (o.color && !o.label) { b.style.background = o.color; b.style.borderColor = o.color; }
+      else { b.textContent = o.label; b.style.color = o.color; if (o.big) b.style.fontSize = '20px'; }
+      b.onclick = () => choose(o, b);
+      box.appendChild(b);
+    });
+  }
+
+  function same(a, b) {
+    return (a.label || '') === (b.label || '') && (a.color || '') === (b.color || '');
+  }
+
+  function choose(o, btn) {
+    if (solved) return;
+    const fb = document.getElementById('feedback');
+    if (same(o, cur.answer)) {
+      solved = true; streak++;
+      const pts = 10 + streak * 2;
+      score += pts;
+      fb.textContent = 'Richtig! +' + pts + ' Punkte 🎉 ' + cur.hint;
+      fb.style.color = 'var(--green)';
+      round++;
+      updateHud();
+      document.querySelectorAll('button.opt').forEach(b => b.disabled = true);
+      btn.style.borderColor = 'var(--teal)';
+      if (round > 10) return endWin();
+      const nb = document.getElementById('nextBtn');
+      nb.style.display = 'inline-block';
+    } else {
+      streak = 0;
+      fb.textContent = 'Nicht ganz. ' + cur.hint;
+      fb.style.color = 'var(--red)';
+      btn.style.borderColor = 'var(--red)';
+      updateHud();
+    }
+  }
+
+  function updateHud() {
+    document.getElementById('round').textContent = Math.min(round, 10);
+    document.getElementById('score').textContent = score;
+    document.getElementById('streak').textContent = streak;
+  }
+
+  function nextRound() {
+    solved = false;
+    cur = GEN[mode]();
+    document.getElementById('nextBtn').style.display = 'none';
+    document.getElementById('feedback').textContent = '';
+    render();
+  }
+
+  function endWin() {
+    document.getElementById('winScore').textContent = score;
+    document.getElementById('win').classList.remove('hidden');
+  }
+
+  function start(m) {
+    mode = m; round = 1; score = 0; streak = 0;
+    updateHud();
+    document.getElementById('menu').classList.add('hidden');
+    document.getElementById('win').classList.add('hidden');
+    nextRound();
+  }
+
+  const MODES = { easy: 'easy', mid: 'mid', hard: 'hard', genie: 'genie' };
+  document.querySelectorAll('button.level').forEach(b => b.onclick = () => start(MODES[b.dataset.mode]));
+  document.getElementById('startBtn').onclick = () => start('mid');
+  document.getElementById('nextBtn').onclick = nextRound;
+  document.getElementById('againBtn').onclick = () => start(mode);
+  document.getElementById('toMenuBtn').onclick = () => {
+    document.getElementById('win').classList.add('hidden');
+    document.getElementById('menu').classList.remove('hidden');
+  };
+  document.getElementById('menuBtn').onclick = () => {
+    document.getElementById('win').classList.add('hidden');
+    document.getElementById('menu').classList.remove('hidden');
+  };
+})();
+</script>
+</body>
+</html>
