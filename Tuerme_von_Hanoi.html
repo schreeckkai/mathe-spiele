@@ -1,0 +1,303 @@
+
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Türme von Hanoi</title>
+<style>
+  :root {
+    --bg: #0a0c10; --panel: #0e1218; --panel2: #12161d;
+    --text: #e8ecf1; --dim: #8a93a3; --teal: #5CD0B3;
+    --green: #83C167; --yellow: #FFD35A; --red: #FC6255;
+    --blue: #58C4DD; --gold: #F0AC5F; --violet: #B18CD9; --brown: #644533;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; -webkit-user-select: none; user-select: none;
+  }
+  header { width: 100%; max-width: 640px; padding: 14px 16px 4px; display: flex; align-items: baseline; justify-content: space-between; }
+  .brand { font-size: 20px; color: var(--brown); font-weight: 700; letter-spacing: 1px; }
+  h1 { font-size: 22px; }
+  .hud { width: 100%; max-width: 640px; padding: 6px 16px; display: flex; justify-content: space-between; font-size: 15px; color: var(--dim); }
+  .hud b { color: var(--teal); }
+  #board {
+    width: 100%; max-width: 640px; margin-top: 8px; padding: 10px;
+    background: var(--panel); border-radius: 12px;
+    display: flex; justify-content: space-between; gap: 8px;
+  }
+  .peg {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    border-radius: 12px; padding: 8px 4px; cursor: pointer;
+    transition: background .15s; min-height: 300px; justify-content: flex-end;
+    position: relative;
+  }
+  .peg:hover { background: rgba(92, 208, 179, 0.05); }
+  .peg.sel .stick-top { box-shadow: 0 0 0 3px var(--gold); }
+  .peg.sel > .stick > #stack0:last-child, .peg.sel .disc:last-child { transform: translateY(-8px); box-shadow: 0 6px 10px rgba(0,0,0,.5); }
+  .peg.flash { animation: flash .4s; }
+  @keyframes flash { 50% { background: rgba(252, 98, 85, .25); } }
+  .stick {
+    width: 10px; flex: 1; background: #2a3242; border-radius: 5px; position: relative;
+    display: flex; flex-direction: column-reverse; align-items: center;
+    min-width: 10px;
+  }
+  .stick-top {
+    position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+    width: 22px; height: 22px; border-radius: 50%; background: var(--panel2);
+    border: 2px solid #232a35; z-index: 2;
+  }
+  .disc {
+    height: 24px; border-radius: 12px; margin: 2px 0; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #0a0c10;
+    transition: transform .15s;
+    min-width: 30px;
+  }
+  .base { width: 92%; height: 10px; background: #2a3242; border-radius: 5px; margin-top: 2px; }
+  #stack0, #stack1, #stack2 { display: flex; flex-direction: column-reverse; align-items: center; width: 100%; }
+  .peg-label { font-size: 12px; color: var(--dim); margin-top: 6px; font-weight: 600; text-align: center; }
+  .peg-label.goal { color: var(--gold); }
+  .peg-label.goal::after { content: " 🏁"; }
+  .controls { margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button.ui {
+    background: var(--panel2); border: 1px solid #232a35; color: var(--dim);
+    border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button.ui:hover { color: var(--text); border-color: var(--teal); }
+  #feedback { text-align: center; font-size: 15px; min-height: 22px; margin-top: 10px; font-weight: 600; }
+  .overlay { position: fixed; inset: 0; background: rgba(10,12,16,.9); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .card { background: var(--panel2); border-radius: 14px; padding: 28px; max-width: 420px; width: 100%; }
+  .card h2 { font-size: 24px; margin-bottom: 6px; }
+  .card p { color: var(--dim); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  button.level {
+    background: var(--panel); border: 1px solid #232a35; color: var(--text);
+    border-radius: 10px; padding: 14px 10px; font-size: 16px; font-weight: 600;
+    text-align: center; cursor: pointer;
+  }
+  button.level small { display: block; font-weight: 400; color: var(--dim); font-size: 12px; margin-top: 2px; }
+  button.level:hover { border-color: var(--teal); }
+  button.primary {
+    width: 100%; background: var(--teal); color: #06231b; border: none;
+    border-radius: 10px; padding: 14px; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 10px;
+  }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Türme von Hanoi</h1>
+  <span class="brand">Kai's Spiele</span>
+</header>
+<div class="hud">
+  <span>Züge: <b id="moves">0</b></span>
+  <span>Minimum: <b id="minMoves">7</b></span>
+  <span id="status"></span>
+  <button class="ui" id="menuBtn" type="button">Menü</button>
+</div>
+<div id="board">
+  <div class="peg" id="peg0"><div class="stick"><div class="stick-top"></div><div id="stack0"></div></div><div class="base"></div><div class="peg-label">1 · Start</div></div>
+  <div class="peg" id="peg1"><div class="stick"><div class="stick-top"></div><div id="stack1"></div></div><div class="base"></div><div class="peg-label">2 · Parkplatz</div></div>
+  <div class="peg" id="peg2"><div class="stick"><div class="stick-top"></div><div id="stack2"></div></div><div class="base"></div><div class="peg-label goal">3 · Ziel</div></div>
+</div>
+<div id="feedback"></div>
+<div class="controls">
+  <button class="ui" id="undoBtn" type="button">↶ Zurück</button>
+  <button class="ui" id="resetBtn" type="button">Neu starten</button>
+  <button class="ui" id="solveBtn" type="button">Zeig es mir! 🤖</button>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h2>Türme von Hanoi</h2>
+    <p><b>Ziel:</b> Den ganzen Turm vom <b>Start</b> (links) auf das <b>Ziel</b> (rechts) versetzen.</p>
+    <p style="margin-bottom:12px">
+      1️⃣ Tippe den Stab an, dessen <b>obersten</b> Stein du bewegen willst – der Stein hebt sich.<br>
+      2️⃣ Tippe den Stab an, wohin er soll.<br>
+      ⚠️ Regeln: Immer nur der oberste Stein · nie einen größeren auf einen kleineren.
+    </p>
+    <p style="margin-bottom:12px">Du brauchst 3 Stäbe: Der <b>mittlere</b> ist nur Parkplatz zum Zwischenlagern. Am Anfang probierst du einfach – du kannst jeden Zug zurücknehmen.</p>
+    <div class="levels">
+      <button class="level" data-n="3">3 Steine<small>min. 7 Züge</small></button>
+      <button class="level" data-n="4">4 Steine<small>min. 15 Züge</small></button>
+      <button class="level" data-n="5">5 Steine<small>min. 31 Züge</small></button>
+      <button class="level" data-n="6">6 Steine<small>min. 63 Züge</small></button>
+    </div>
+    <button class="primary" id="startBtn" type="button">Mit 3 Steinen starten</button>
+    <p class="hint">Geheimtipp: Die Fewest-Züge-Zahl verdoppelt sich mit jedem Stein und ist immer 2<sup>n</sup> − 1. Wer das Muster findet, hat schon Mathematik betrieben!</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="win">
+  <div class="card">
+    <h2 id="winTitle">Geschafft!</h2>
+    <p id="winMsg"></p>
+    <button class="primary" id="againBtn" type="button">Nochmal</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const COLORS = ['#FC6255', '#F0AC5F', '#FFD35A', '#83C167', '#5CD0B3', '#58C4DD', '#B18CD9'];
+  const DISC_W = [26, 42, 58, 74, 90, 106, 122, 138];
+  let stacks, n, moves, history, sel = null, timer = null;
+
+  const rnd = n => Math.floor(Math.random() * n);
+
+  function render() {
+    for (let p = 0; p < 3; p++) {
+      const box = document.getElementById('stack' + p);
+      box.innerHTML = '';
+      // unterste Scheibe zuerst (Spalte ist column-reverse)
+      stacks[p].forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'disc';
+        el.style.width = DISC_W[d] + 'px';
+        el.style.background = COLORS[d % COLORS.length];
+        el.textContent = d + 1;
+        box.appendChild(el);
+      });
+      const peg = document.getElementById('peg' + p);
+      peg.classList.toggle('sel', sel === p);
+    }
+    document.getElementById('moves').textContent = moves;
+    document.getElementById('minMoves').textContent = (1 << n) - 1;
+  }
+
+  function click(p) {
+    if (sel === null) {
+      if (!stacks[p].length) return flash(p, 'Hier liegt kein Stein.');
+      sel = p;
+      render();
+      feedback('Stein genommen! Jetzt tippe den Stab an, wohin er soll.', 'var(--gold)');
+      return;
+    }
+    if (sel === p) { sel = null; render(); return; }
+    const d = stacks[sel][stacks[sel].length - 1];
+    const top = stacks[p][stacks[p].length - 1];
+    if (top !== undefined && top < d) {
+      flash(p, 'Der Stein darunter ist kleiner. So nicht!');
+      return;
+    }
+    const disc = stacks[sel].pop();
+    stacks[p].push(disc);
+    moves++;
+    sel = null;
+    snap();
+    render();
+    feedback('', '');
+    if (stacks[2].length === n) win();
+  }
+
+  function flash(p, msg) {
+    const peg = document.getElementById('peg' + p);
+    peg.classList.remove('flash'); void peg.offsetWidth; peg.classList.add('flash');
+    feedback(msg, 'var(--red)');
+  }
+
+  function feedback(msg, color) {
+    const el = document.getElementById('feedback');
+    el.textContent = msg; el.style.color = color || 'var(--dim)';
+  }
+
+  function win() {
+    const min = (1 << n) - 1;
+    const perfect = moves === min;
+    document.getElementById('winTitle').textContent = perfect ? 'Perfekt! 🏆' : 'Geschafft!';
+    document.getElementById('winMsg').textContent = perfect
+      ? 'Du hast es in ' + moves + ' Zügen geschafft, das ist das Minimum bei ' + n + ' Steinen. Strategie-Profi!'
+      : 'Turm umgebaut in ' + moves + ' Zügen. Mit ' + min + ' Zügen geht es noch schneller – probier es nochmal!';
+    document.getElementById('win').classList.remove('hidden');
+  }
+
+  function undo() {
+    if (snapshots.length <= 1) return;
+    snapshots.pop();
+    const prev = snapshots[snapshots.length - 1];
+    stacks = prev.map(s => s.slice());
+    moves = Math.max(0, moves - 1);
+    sel = null;
+    render();
+  }
+
+  // Wir nutzen Snapshots für Undo
+  let snapshots = [];
+  function snap() {
+    snapshots.push(stacks.map(s => s.slice()));
+    if (snapshots.length > 200) snapshots.shift();
+  }
+
+  function reset() {
+    if (timer) { clearInterval(timer); timer = null; }
+    stacks = [[], [], []];
+    for (let i = n - 1; i >= 0; i--) stacks[0].push(i);
+    moves = 0; sel = null; history = [];
+    snapshots = [stacks.map(s => s.slice())];
+    render();
+    feedback('Ziel: Alle ' + n + ' Steine auf Stab 3 (🏁) legen. Erst Start antippen, dann Ziel!', 'var(--dim)');
+    document.getElementById('win').classList.add('hidden');
+  }
+
+  function start(count) {
+    n = count;
+    document.getElementById('menu').classList.add('hidden');
+    reset();
+  }
+
+  // Auto-Solver (schrittweise vorführen)
+  function solve() {
+    reset();
+    const seq = [];
+    (function plan(k, a, b, c) {
+      if (k === 0) return;
+      plan(k - 1, a, c, b);
+      seq.push([a, b]);
+      plan(k - 1, c, b, a);
+    })(n, 0, 2, 1);
+    let i = 0;
+    feedback('Schau genau hin …', 'var(--gold)');
+    timer = setInterval(() => {
+      if (i >= seq.length) {
+        clearInterval(timer); timer = null;
+        feedback('So geht es optimal: ' + seq.length + ' Züge. Jetzt du!', 'var(--teal)');
+        moves = 0; reset();
+        return;
+      }
+      const [a, b] = seq[i++];
+      stacks[b].push(stacks[a].pop());
+      moves++;
+      render();
+    }, 450);
+  }
+
+  for (let p = 0; p < 3; p++) {
+    const peg = document.getElementById('peg' + p);
+    peg.addEventListener('click', () => click(p));
+  }
+
+  document.getElementById('menuBtn').onclick = () => {
+    document.getElementById('win').classList.add('hidden');
+    document.getElementById('menu').classList.remove('hidden');
+  };
+  document.getElementById('resetBtn').onclick = reset;
+  document.getElementById('undoBtn').onclick = undo;
+  document.getElementById('solveBtn').onclick = solve;
+  document.getElementById('againBtn').onclick = () => {
+    document.getElementById('win').classList.add('hidden');
+    reset();
+  };
+  document.querySelectorAll('button.level').forEach(b => b.onclick = () => start(+b.dataset.n));
+  document.getElementById('startBtn').onclick = () => start(3);
+
+  // initial
+  n = 3;
+  reset();
+})();
+</script>
+</body>
+</html>
