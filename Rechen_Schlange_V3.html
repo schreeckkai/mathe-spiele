@@ -690,6 +690,9 @@
   THEMEN = Object.assign({}, BUILTIN);
   loadStored();
   buildMenu();
+  // Startzustand, damit HUD und Brett sofort gezeichnet werden können
+  snake = [{x: 10, y: 10}, {x: 9, y: 10}, {x: 8, y: 10}];
+  dir = {x: 1, y: 0}; pendingDir = dir; foods = []; score = 0; lives = 3; rightCount = 0;
   updateHud();
   draw();
 })();
