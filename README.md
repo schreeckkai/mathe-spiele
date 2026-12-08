@@ -2,7 +2,7 @@
 
 Sammlung von **Vorlagen für HTML5-Mathe-Spiele**: Jede Datei ist ein komplettes, offline lauffähiges Spiel und zugleich eine Schablone für beliebige Mathe-Themen. Die Aufgaben sind nicht fest eincodiert, sondern werden von **Aufgaben-Generatoren** erzeugt, mit Distraktoren, die typische Schülerfehler abdecken. Ein neues Thema ist meist nur ein neuer Generator-Eintrag.
 
-Zielgruppe: Schüler:innen (aktuell v. a. Klasse 5–10) und Patenkinder. Einsatz im Unterricht, auf dem Handy, offline im Browser.
+Zielgruppe: Schüler:innen (Klasse 5–10 und gymnasiale Oberstufe) und Patenkinder. Einsatz im Unterricht, auf dem Handy, offline im Browser.
 
 ## 🎯 Direktlinks zu den Spielen
 
@@ -11,6 +11,8 @@ Zielgruppe: Schüler:innen (aktuell v. a. Klasse 5–10) und Patenkinder. Einsat
 | Mathe-Racer (Retrowave) | Retrowave, Stand 15.11.2026 | [Mathe_Racer_Retrowave.html](Mathe_Racer_Retrowave.html) |
 | Rechen-Schlange | V2, Stand 15.11.2026 | [Rechen_Schlange_V2.html](Rechen_Schlange_V2.html) |
 | Parkplatz-Puzzle | 360 Level, Stand 05.12.2026 | [Parkplatz_Puzzle.html](Parkplatz_Puzzle.html) |
+| Ableit-Schlange | V1, Stand 08.12.2026 | [Ableit_Schlange.html](Ableit_Schlange.html) |
+| Mathe-Racer: Ableit-Abfahrt | Stand 08.12.2026 | [Mathe_Racer_Ableit_Abfahrt.html](Mathe_Racer_Ableit_Abfahrt.html) |
 
 Zum Testen: Datei im Link öffnen → `Raw`-Ansicht → herunterladen und im Browser öffnen.
 
@@ -44,6 +46,16 @@ const TRACKS = {
 
 ### 🚗 Parkplatz-Puzzle
 [`Parkplatz_Puzzle.html`](Parkplatz_Puzzle.html) – Parkplatz-Schiebepuzzle im Rush-Hour-Prinzip für Kinder: Autos und Lkw nur vorwärts/rückwärts schieben, bis das rote Auto die Ausfahrt rechts erreicht. 360 feste, per BFS-Solver generierte und auf Lösbarkeit geprüfte Level in 6 Stufen (1 bis 31 Züge), Sterne pro Level, Zug-zurück, Touch-Steuerung (ziehen oder Pfeiltasten), Fortschritt lokal im Browser. Kein Aufgaben-Generator, eigenes kinderfreundliches Design.
+
+## Abgeleitete Spiele (Oberstufe)
+
+### 🐍 Ableit-Schlange
+[`Ableit_Schlange.html`](Ableit_Schlange.html) – Rechen-Schlange-Vorlage, umgerüstet auf das Ableiten mit Potenz- und Faktorregel: Oben steht f(x), auf dem Spielfeld liegen drei Antwort-Pills – die richtige Ableitung und zwei Distraktoren aus typischen Fehlvorstellungen (Exponent bleibt stehen, Faktor n vergessen, konstanter Faktor c vergessen, nur Zähler erniedrigt, Vorzeichen vergessen). Level: Potenzregel (inkl. konstanter Funktionen), Faktorregel (inkl. Bruch-Faktoren wie ½x⁴), negative Exponenten, Bruch-Exponenten (Wurzeln als xᵖ/q) und Mix. Anzeige in Potenzschreibweise mit Unicode-Exponenten (z. B. x⁻¹⁄²).
+
+### 🏎️ Mathe-Racer: Ableit-Abfahrt
+[`Mathe_Racer_Ableit_Abfahrt.html`](Mathe_Racer_Ableit_Abfahrt.html) – Retrowave-Racer mit zwei zusätzlichen Oberstufen-Strecken: `ableit1` (Potenz- & Faktorregel inkl. Konstanten und Bruch-Faktoren) und `ableit2` (negative und Bruch-Exponenten). Oben steht f(x) → f′(x) = ?, gelenkt wird in die Spur mit der richtigen Ableitung. Alle Mittelstufen-Strecken bleiben erhalten.
+
+Beide Spiele teilen sich denselben Ableitungs-Generator `aufgabe(cN, cD, eN, eD)` für f(x) = (cN/cD)·x^(eN/eD): Er erzeugt die richtige Ableitung c·n·x^(n−1) und einen Pool typischer Schülerfehler, aus dem pro Aufgabe zwei Distraktoren gezogen werden – die Fehlerarten entsprechen der Aufgabe „Finde den Fehler" des begleitenden Arbeitsblatts (Potenz-/Faktorregel).
 
 ## Neue Spiele aus Vorlagen ableiten
 
