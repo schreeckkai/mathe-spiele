@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Ableit-Dobble</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --panel: #0e1218;
+    --panel2: #12161d;
+    --text: #e8ecf1;
+    --dim: #8a93a3;
+    --teal: #5CD0B3;
+    --green: #83C167;
+    --yellow: #FFD35A;
+    --red: #FC6255;
+    --blue: #58C4DD;
+    --gold: #F0AC5F;
+    --violet: #B18CD9;
+    --brown: #644533;
+    --line: rgba(255,255,255,.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-user-select: none; user-select: none;
+    overflow: hidden;
+  }
+  .hidden { display: none !important; }
+  button { font-family: inherit; touch-action: manipulation; }
+
+  /* ---------- Startbildschirm ---------- */
+  #start {
+    height: 100%; overflow-y: auto;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 18px 16px 40px;
+  }
+  #start header {
+    width: 100%; max-width: 720px;
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .brand {
+    font-family: "Creepster", cursive;
+    font-size: 20px; color: var(--brown); letter-spacing: 1px;
+  }
+  h1 { font-size: 26px; font-weight: 800; }
+  .intro {
+    max-width: 720px; color: var(--dim); font-size: 15px; line-height: 1.5;
+    margin: 10px 0 4px;
+  }
+  .grp { width: 100%; max-width: 720px; margin-top: 18px; }
+  .grp h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin-bottom: 8px; }
+  .selrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sel {
+    background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 14px; font-size: 15px; font-weight: 600;
+  }
+  .sel small { display: block; font-size: 12px; color: var(--dim); font-weight: 500; margin-top: 2px; }
+  .sel.on { border-color: var(--teal); background: rgba(92,208,179,.12); }
+  .namefield {
+    width: 100%; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-left: 5px solid var(--pc);
+    border-radius: 12px; padding: 12px 14px; font-size: 17px; margin-bottom: 8px;
+  }
+  .namefield::placeholder { color: var(--dim); }
+  #startBtn {
+    margin-top: 22px; width: 100%; max-width: 720px;
+    background: var(--teal); color: #06251d;
+    border: none; border-radius: 14px;
+    padding: 16px; font-size: 19px; font-weight: 800;
+  }
+  #startBtn:active { transform: scale(.98); }
+
+  /* ---------- Spieltisch ---------- */
+  #table { position: fixed; inset: 0; }
+  .zone { position: absolute; }
+  .z3top  { left: 0;    top: 0;    width: 64%; height: 40%; }
+  .z3bot  { left: 0;    bottom: 0; width: 64%; height: 40%; }
+  .z3side { right: 0;   top: 0;    width: 36%; height: 100%; }
+  .z2top  { left: 0;    top: 0;    width: 100%; height: 40%; }
+  .z2bot  { left: 0;    bottom: 0; width: 100%; height: 40%; }
+  .zin {
+    position: absolute; top: 50%; left: 50%;
+    display: flex; flex-direction: column; gap: .4em;
+    padding: .5em;
+  }
+  .zin.locked { opacity: .38; pointer-events: none; filter: grayscale(.5); }
+  #table.flash .zin { pointer-events: none; }
+  .zhead { display: flex; align-items: center; gap: .6em; font-size: .95em; }
+  .zname { font-weight: 800; color: var(--pc); }
+  .zpts {
+    background: var(--pc); color: #0a0c10;
+    border-radius: 999px; padding: .05em .55em; font-weight: 800;
+  }
+  .zfx { color: var(--dim); font-weight: 600; margin-left: auto; white-space: nowrap; }
+  .zgrid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: .45em; }
+  .term {
+    background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: .35em;
+    font-size: 1.25em; font-weight: 700; white-space: nowrap;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .term:active { background: #1a212b; }
+  .term.good   { background: rgba(131,193,103,.25); border-color: var(--green); color: var(--green); }
+  .term.bad    { background: rgba(252,98,85,.2);  border-color: var(--red);   color: var(--red); }
+  .term.reveal { border-color: var(--teal); color: var(--teal); }
+  .term sup { font-size: .62em; }
+
+  /* Mittelkarte */
+  #center {
+    position: absolute; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .1em;
+    background: var(--panel); border: 1px solid rgba(92,208,179,.45);
+    border-radius: 14px; padding: 4px 10px; text-align: center;
+  }
+  .c3 { left: 0; top: 40%; width: 64%; height: 20%; }
+  .c2 { left: 0; top: 40%; width: 100%; height: 20%; }
+  .cround { font-size: clamp(11px, 1.9vh, 16px); color: var(--dim); font-weight: 700; }
+  .cfx { font-size: clamp(17px, 4.3vh, 40px); font-weight: 800; }
+  .cfx .cprompt { color: var(--teal); }
+  .cfx sup { font-size: .6em; }
+  .cstatus { font-size: clamp(11px, 2.1vh, 17px); min-height: 1.3em; color: var(--text); font-weight: 600; }
+
+  /* ---------- Endbildschirm ---------- */
+  #end {
+    position: fixed; inset: 0; z-index: 10;
+    background: rgba(10,12,16,.94);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+  }
+  #endTitle { font-size: 30px; font-weight: 800; margin-bottom: 6px; }
+  #endSub { color: var(--dim); margin-bottom: 18px; font-size: 15px; }
+  .rankrow {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 18px; margin-bottom: 8px;
+    min-width: 260px; font-size: 17px;
+  }
+  .rankrow .med { font-size: 22px; }
+  .rankrow .rn { font-weight: 800; flex: 1; text-align: left; }
+  .rankrow .rp { font-weight: 800; }
+  #endBtns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+  #againBtn {
+    background: var(--teal); color: #06251d; border: none; border-radius: 12px;
+    padding: 14px 22px; font-size: 17px; font-weight: 800;
+  }
+  #newBtn {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 22px; font-size: 17px; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<!-- Startbildschirm -->
+<div id="start">
+  <header>
+    <h1>Ableit-Dobble</h1>
+    <span class="brand">Kai's Spiele</span>
+  </header>
+  <p class="intro">
+    Das iPad liegt in der Mitte: In der Mitte liegt die Funktion f(x), jede Spielerin und jeder Spieler
+    hat eine eigene Karte mit sechs Termen. Wer als Erste:r die richtige Ableitung f′(x) auf der
+    eigenen Karte antippt, gewinnt die Runde. Falsch getippt heißt: kurz gesperrt.
+    Die falschen Terme sind typische Schülerfehler, genau wie beim „Finde den Fehler“ vom Arbeitsblatt.
+  </p>
+  <div class="grp">
+    <h2>Thema</h2>
+    <div class="selrow" id="levels"></div>
+  </div>
+  <div class="grp">
+    <h2>Spieler:innen (gemeinsam an einem iPad)</h2>
+    <div class="selrow" id="counts"></div>
+    <div id="names" style="margin-top:10px"></div>
+  </div>
+  <div class="grp">
+    <h2>Runden</h2>
+    <div class="selrow" id="roundsSel"></div>
+  </div>
+  <button id="startBtn">Los geht's!</button>
+</div>
+
+<!-- Spieltisch -->
+<div id="table" class="hidden"></div>
+
+<!-- Endbildschirm -->
+<div id="end" class="hidden">
+  <div id="endTitle"></div>
+  <div id="endSub"></div>
+  <div id="ranks"></div>
+  <div id="endBtns">
+    <button id="againBtn">Nochmal spielen</button>
+    <button id="newBtn">Neues Spiel</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]]; }
+    return b;
+  };
+
+  // ---------- Term-Darstellung (wie Ableit-Schlange) ----------
+  const SUPD = { '-':'⁻', '/':'⁄', '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+  const sup = s => String(s).split('').map(ch => SUPD[ch] || ch).join('');
+  const ggT = (a, b) => b ? ggT(b, a % b) : a;
+  function krz(n, d) { const g = ggT(Math.abs(n), Math.abs(d)) || 1; if (d < 0) { n = -n; d = -d; } return [n / g, d / g]; }
+  const VULG = { '1/2':'½', '1/3':'⅓', '2/3':'⅔', '1/4':'¼', '3/4':'¾' };
+  function koeff(n, d) {
+    [n, d] = krz(n, d);
+    if (d === 1) return String(n);
+    if (VULG[n + '/' + d]) return VULG[n + '/' + d];
+    if (d === 2) return String(n / 2).replace('.', ',');
+    return n + '/' + d;
+  }
+  function term(cN, cD, eN, eD) {
+    const [cn, cd] = krz(cN, cD);
+    if (cn === 0) return '0';
+    const cs = (cn === 1 && cd === 1) ? '' : (cn === -1 && cd === 1) ? '-' : koeff(cn, cd);
+    const [en, ed] = krz(eN, eD);
+    if (en === 0) return cs === '' ? '1' : (cs === '-' ? '-1' : cs);
+    return cs + 'x' + ((en === 1 && ed === 1) ? '' : sup(en + (ed === 1 ? '' : '/' + ed)));
+  }
+  const SUPREV = { '⁻':'-', '⁄':'/', '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9' };
+  function splitTerm(s) {
+    const m = s.match(/^(.*x)([⁻⁰¹²³⁴⁵⁶⁷⁸⁹⁄]+)$/);
+    if (m) return { base: m[1], exp: m[2].split('').map(c => SUPREV[c] || c).join('') };
+    return { base: s, exp: '' };
+  }
+  function htmlTerm(s) {
+    const t = splitTerm(s);
+    return t.exp ? t.base + '<sup>' + t.exp + '</sup>' : s;
+  }
+
+  // ---------- Ableitungs-Generator: Potenzregel & Faktorregel ----------
+  function aufgabeFull(cN, cD, eN, eD) {
+    const orig = eN === 0 ? koeff(cN, cD) : term(cN, cD, eN, eD);
+    const richtig = eN === 0 ? '0' : term(cN * eN, cD * eD, eN - eD, eD);
+    const pool = [];
+    const push = t => { if (t !== richtig && t !== orig && !pool.includes(t)) pool.push(t); };
+    if (eN === 0) {
+      push(orig);                 // nicht abgeleitet
+      push('1');                  // x⁰ falsch abgeleitet
+      push(term(cN, cD, 1, 1));   // "hoch 1" statt 0
+    } else {
+      push(term(cN * eN, cD * eD, eN, eD));            // Exponent bleibt stehen
+      push(term(cN, cD, eN - eD, eD));                 // Faktor n vergessen
+      if (Math.abs(cN) !== Math.abs(cD)) push(term(eN, eD, eN - eD, eD)); // Faktor c vergessen
+      if (eD !== 1) push(term(cN * eN, cD * eD, eN - 1, eD)); // nur Zähler um 1 erniedrigt
+      if (cN < 0 || eN < 0) push(term(-cN * eN, cD * eD, eN - eD, eD)); // Vorzeichen vergessen
+      push(term(cN, cD, eN + eD, eD));                 // Exponent falsche Richtung
+    }
+    return { text: 'f(x) = ' + orig, orig: orig, answer: richtig, pool: pool };
+  }
+  const wpick = a => a[rnd(a.length)];
+  const wsign = () => Math.random() < 0.5 ? 1 : -1;
+  const MODES = {
+    potenz: () => Math.random() < 0.15
+      ? aufgabeFull(wpick([2, 3, 5, 7, 9, 12]), 1, 0, 1)
+      : aufgabeFull(1, 1, wpick([1, 2, 3, 4, 5, 6, 7, 8, 9]), 1),
+    faktor: () => Math.random() < 0.3
+      ? aufgabeFull(wsign() * wpick([1, 3, 5]), wpick([2, 4]), wpick([2, 4, 6]), 1)
+      : aufgabeFull(wsign() * (rnd(11) + 2), 1, wpick([1, 2, 3, 4, 5, 6]), 1),
+    negativ: () => aufgabeFull(wsign() * (rnd(9) + 1), 1, -(rnd(8) + 1), 1),
+    bruch: () => {
+      const e = wpick([[1, 2], [3, 2], [5, 2], [1, 3], [2, 3], [4, 3], [1, 4], [3, 4]]);
+      const cs = e[1] === 2 ? wsign() * (rnd(9) + 1)
+        : e[1] === 3 ? wsign() * wpick([3, 6, 9])
+        : wsign() * wpick([4, 8]);
+      return aufgabeFull(cs, 1, e[0], e[1]);
+    },
+    mix: () => MODES[wpick(['potenz', 'faktor', 'negativ', 'bruch'])]()
+  };
+
+  // ---------- Spielzustand ----------
+  const PCOLORS = ['#58C4DD', '#FC6255', '#83C167'];
+  const LEVELS = [
+    ['potenz', 'Potenzregel', 'f(x) = x<sup>5</sup>'],
+    ['faktor', 'Faktorregel', 'f(x) = 3x<sup>4</sup> oder ½x<sup>6</sup>'],
+    ['negativ', 'Negative Exponenten', 'f(x) = 4x<sup>-3</sup>'],
+    ['bruch', 'Bruch-Exponenten', 'f(x) = 8x<sup>2/3</sup>'],
+    ['mix', 'Mix', 'alles gemischt']
+  ];
+  let mode = 'mix', pcount = 3, roundsTotal = 10;
+  let nameVals = ['', '', ''];
+  let players = [], zones = [], centerEl = null, round = 0, current = null, phase = 'idle';
+
+  // ---------- Startbildschirm ----------
+  function buildStart() {
+    const lv = $('levels');
+    LEVELS.forEach(([id, label, ex]) => {
+      const b = document.createElement('button');
+      b.className = 'sel' + (id === mode ? ' on' : '');
+      b.innerHTML = label + '<small>' + ex + '</small>';
+      b.addEventListener('click', () => { mode = id; buildStart(); });
+      lv.appendChild(b);
+    });
+    const co = $('counts');
+    [2, 3].forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'sel' + (n === pcount ? ' on' : '');
+      b.textContent = n + ' Spieler:innen';
+      b.addEventListener('click', () => { pcount = n; buildStart(); });
+      co.appendChild(b);
+    });
+    const nm = $('names');
+    nm.innerHTML = '';
+    for (let i = 0; i < pcount; i++) {
+      const inp = document.createElement('input');
+      inp.className = 'namefield';
+      inp.type = 'text'; inp.maxLength = 14;
+      inp.placeholder = 'Name von Spieler:in ' + (i + 1);
+      inp.value = nameVals[i] || '';
+      inp.style.setProperty('--pc', PCOLORS[i]);
+      inp.addEventListener('input', () => { nameVals[i] = inp.value; });
+      nm.appendChild(inp);
+    }
+    const rs = $('roundsSel');
+    [5, 10, 15].forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'sel' + (n === roundsTotal ? ' on' : '');
+      b.textContent = n;
+      b.addEventListener('click', () => { roundsTotal = n; buildStart(); });
+      rs.appendChild(b);
+    });
+  }
+
+  // ---------- Spieltisch ----------
+  function buildTable() {
+    const table = $('table');
+    table.innerHTML = '';
+    table.classList.remove('flash');
+    zones = [];
+    const geo = pcount === 2
+      ? [{ cls: 'z2top', rot: 180 }, { cls: 'z2bot', rot: 0 }]
+      : [{ cls: 'z3top', rot: 180 }, { cls: 'z3bot', rot: 0 }, { cls: 'z3side', rot: -90 }];
+    geo.forEach((g, i) => {
+      const zone = document.createElement('div');
+      zone.className = 'zone ' + g.cls;
+      const zin = document.createElement('div');
+      zin.className = 'zin';
+      zin.style.setProperty('--pc', players[i].color);
+      const head = document.createElement('div');
+      head.className = 'zhead';
+      const zname = document.createElement('span'); zname.className = 'zname';
+      const zpts = document.createElement('span'); zpts.className = 'zpts';
+      const zfx = document.createElement('span'); zfx.className = 'zfx';
+      head.appendChild(zname); head.appendChild(zpts); head.appendChild(zfx);
+      const grid = document.createElement('div');
+      grid.className = 'zgrid';
+      const buttons = [];
+      for (let k = 0; k < 6; k++) {
+        const btn = document.createElement('button');
+        btn.className = 'term';
+        btn.type = 'button';
+        btn.dataset.term = '';
+        btn.addEventListener('click', () => onTap(i, btn));
+        grid.appendChild(btn);
+        buttons.push(btn);
+      }
+      zin.appendChild(head); zin.appendChild(grid);
+      zone.appendChild(zin);
+      table.appendChild(zone);
+      zones.push({ zone: zone, zin: zin, zname: zname, zpts: zpts, zfx: zfx, buttons: buttons, rot: g.rot });
+    });
+    const center = document.createElement('div');
+    center.id = 'center';
+    center.className = pcount === 2 ? 'c2' : 'c3';
+    const cround = document.createElement('div'); cround.className = 'cround';
+    const cfx = document.createElement('div'); cfx.className = 'cfx';
+    const cstatus = document.createElement('div'); cstatus.className = 'cstatus';
+    center.appendChild(cround); center.appendChild(cfx); center.appendChild(cstatus);
+    table.appendChild(center);
+    centerEl = center;
+    layout();
+  }
+
+  // Rotation: innere Karte passt in den äußeren Kasten, gedreht zum Sitzplatz
+  function layout() {
+    zones.forEach(z => {
+      const w = z.zone.offsetWidth || 300, h = z.zone.offsetHeight || 200;
+      const iw = (z.rot === 90 || z.rot === -90) ? h : w;
+      const ih = (z.rot === 90 || z.rot === -90) ? w : h;
+      z.zin.style.width = iw + 'px';
+      z.zin.style.height = ih + 'px';
+      z.zin.style.transform = 'translate(-50%,-50%) rotate(' + z.rot + 'deg)';
+      z.zin.style.fontSize = Math.max(12, Math.min(ih * 0.082, 30)) + 'px';
+    });
+  }
+
+  // ---------- Karten austeilen ----------
+  function dealCards(a) {
+    const excl = [a.answer, a.orig].concat(a.pool);
+    const fill = [];
+    let guard = 0;
+    while (fill.length < 6 && guard++ < 60) {
+      const t = MODES[mode]().answer;
+      if (excl.indexOf(t) === -1 && fill.indexOf(t) === -1) fill.push(t);
+    }
+    players.forEach(p => {
+      const dist = shuffle(a.pool).slice(0, 5);
+      const extra = shuffle(fill.filter(t => dist.indexOf(t) === -1)).slice(0, 5 - dist.length);
+      p.terms = shuffle([a.answer].concat(dist, extra));
+    });
+  }
+
+  function nextRound() {
+    round++;
+    if (round > roundsTotal) return endGame();
+    phase = 'claim';
+    current = MODES[mode]();
+    dealCards(current);
+    $('table').classList.remove('flash');
+    const c = centerEl;
+    c.querySelector('.cround').textContent = 'Runde ' + round + ' / ' + roundsTotal;
+    c.querySelector('.cfx').innerHTML = htmlTerm(current.text) + ' <span class="cprompt">→ f′(x) = ?</span>';
+    c.querySelector('.cstatus').textContent = 'Wer tippt zuerst richtig?';
+    zones.forEach((z, i) => {
+      z.zname.textContent = players[i].name;
+      z.zpts.textContent = players[i].score;
+      z.zfx.innerHTML = htmlTerm(current.text);
+      z.zin.classList.remove('locked');
+      z.buttons.forEach((b, k) => {
+        b.className = 'term';
+        b.dataset.term = players[i].terms[k];
+        b.innerHTML = htmlTerm(players[i].terms[k]);
+      });
+    });
+  }
+
+  // ---------- Tippen ----------
+  function onTap(pi, btn) {
+    if (phase !== 'claim' || players[pi].locked) return;
+    const z = zones[pi];
+    if (btn.dataset.term === current.answer) {
+      phase = 'flash';
+      players[pi].score++;
+      z.zpts.textContent = players[pi].score;
+      btn.classList.add('good');
+      zones.forEach((zz, zi) => {
+        if (zi !== pi) zz.buttons.forEach(b => { if (b.dataset.term === current.answer) b.classList.add('reveal'); });
+      });
+      centerEl.querySelector('.cstatus').textContent = '🎉 ' + players[pi].name + ' gewinnt die Runde!';
+      $('table').classList.add('flash');
+      setTimeout(nextRound, 1800);
+    } else {
+      btn.classList.add('bad');
+      players[pi].locked = true;
+      z.zin.classList.add('locked');
+      centerEl.querySelector('.cstatus').textContent = '❌ ' + players[pi].name + ': falsch, kurz gesperrt.';
+      setTimeout(() => {
+        players[pi].locked = false;
+        z.zin.classList.remove('locked');
+        btn.classList.remove('bad');
+      }, 1500);
+    }
+  }
+
+  // ---------- Ende ----------
+  function endGame() {
+    phase = 'over';
+    const sorted = players.map((p, i) => ({ p: p, i: i })).sort((a, b) => b.p.score - a.p.score);
+    const tie = sorted.length > 1 && sorted[0].p.score === sorted[1].p.score;
+    $('endTitle').textContent = tie ? 'Gleichstand!' : '🏆 ' + sorted[0].p.name + ' gewinnt!';
+    $('endSub').textContent = roundsTotal + ' Runden, Thema: ' +
+      (LEVELS.find(l => l[0] === mode) || ['','',''])[1];
+    const ranks = $('ranks');
+    ranks.innerHTML = '';
+    const meds = ['🥇', '🥈', '🥉'];
+    sorted.forEach((s, r) => {
+      const row = document.createElement('div');
+      row.className = 'rankrow';
+      row.innerHTML = '<span class="med">' + (meds[r] || '') + '</span>' +
+        '<span class="rn" style="color:' + s.p.color + '">' + s.p.name + '</span>' +
+        '<span class="rp">' + s.p.score + '</span>';
+      ranks.appendChild(row);
+    });
+    $('end').classList.remove('hidden');
+  }
+
+  // ---------- Steuerung ----------
+  function startGame() {
+    players = [];
+    for (let i = 0; i < pcount; i++) {
+      players.push({
+        name: (nameVals[i] || '').trim() || ('Spieler:in ' + (i + 1)),
+        color: PCOLORS[i], score: 0, terms: [], locked: false
+      });
+    }
+    round = 0;
+    $('start').classList.add('hidden');
+    $('end').classList.add('hidden');
+    $('table').classList.remove('hidden');
+    buildTable();
+    nextRound();
+  }
+
+  $('startBtn').addEventListener('click', startGame);
+  $('againBtn').addEventListener('click', () => {
+    players.forEach(p => { p.score = 0; p.locked = false; });
+    round = 0;
+    $('end').classList.add('hidden');
+    nextRound();
+  });
+  $('newBtn').addEventListener('click', () => {
+    $('end').classList.add('hidden');
+    $('table').classList.add('hidden');
+    $('start').classList.remove('hidden');
+    phase = 'idle';
+  });
+  window.addEventListener('resize', layout);
+
+  buildStart();
+})();
+</script>
+</body>
+</html>

@@ -13,6 +13,7 @@ Zielgruppe: Schüler:innen (Klasse 5–10 und gymnasiale Oberstufe) und Patenkin
 | Parkplatz-Puzzle | 360 Level, Stand 05.12.2026 | [Parkplatz_Puzzle.html](Parkplatz_Puzzle.html) |
 | Ableit-Schlange | V1.1, Stand 08.12.2026 | [Ableit_Schlange.html](Ableit_Schlange.html) |
 | Mathe-Racer: Ableit-Abfahrt | V1.1, Stand 08.12.2026 | [Mathe_Racer_Ableit_Abfahrt.html](Mathe_Racer_Ableit_Abfahrt.html) |
+| Ableit-Dobble | V1, Stand 08.12.2026 | [Ableit_Dobble.html](Ableit_Dobble.html) |
 
 Zum Testen: Datei im Link öffnen → `Raw`-Ansicht → herunterladen und im Browser öffnen.
 
@@ -55,7 +56,10 @@ const TRACKS = {
 ### 🏎️ Mathe-Racer: Ableit-Abfahrt
 [`Mathe_Racer_Ableit_Abfahrt.html`](Mathe_Racer_Ableit_Abfahrt.html) – Retrowave-Racer, komplett auf Ableitungen umgerüstet: Es gibt nur noch drei Strecken – `ableit1` (Potenz- & Faktorregel inkl. Konstanten und Bruch-Faktoren), `ableit2` (negative und Bruch-Exponenten) und `mix`. Die Mittelstufen-Strecken sind entfernt. Oben steht f(x) → f′(x) = ?, gelenkt wird in die Spur mit der richtigen Ableitung; auch hier echte hochgestellte Exponenten statt Mini-Unicode.
 
-Beide Spiele teilen sich denselben Ableitungs-Generator `aufgabe(cN, cD, eN, eD)` für f(x) = (cN/cD)·x^(eN/eD): Er erzeugt die richtige Ableitung c·n·x^(n−1) und einen Pool typischer Schülerfehler, aus dem pro Aufgabe zwei Distraktoren gezogen werden – die Fehlerarten entsprechen der Aufgabe „Finde den Fehler" des begleitenden Arbeitsblatts (Potenz-/Faktorregel).
+### 🃏 Ableit-Dobble
+[`Ableit_Dobble.html`](Ableit_Dobble.html) – Wettkampf-Dobble für 2–3 Spieler:innen an einem iPad: In der Mitte liegt die Funktion f(x), jede Person hat eine eigene Karte mit sechs Termen (jeweils zur Sitzposition gedreht). Wer als Erste:r die richtige Ableitung f′(x) auf der eigenen Karte antippt, gewinnt die Runde; falsch getippt heißt 1,5 Sekunden gesperrt. Vor dem Start werden die Namen eingegeben, wählbar sind Thema (Potenzregel, Faktorregel, negative und Bruch-Exponenten, Mix) und Rundenzahl (5/10/15). Die Distraktoren stammen aus dem vollen Fehlvorstellungs-Pool des Arbeitsblatts, jede Karte bekommt pro Runde eine eigene Ziehung.
+
+Alle drei Spiele teilen sich denselben Ableitungs-Generator `aufgabe(cN, cD, eN, eD)` für f(x) = (cN/cD)·x^(eN/eD): Er erzeugt die richtige Ableitung c·n·x^(n−1) und einen Pool typischer Schülerfehler, aus dem pro Aufgabe Distraktoren gezogen werden – die Fehlerarten entsprechen der Aufgabe „Finde den Fehler" des begleitenden Arbeitsblatts (Potenz-/Faktorregel).
 
 ## Neue Spiele aus Vorlagen ableiten
 
