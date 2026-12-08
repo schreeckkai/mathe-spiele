@@ -299,6 +299,7 @@
   // ---------- Startbildschirm ----------
   function buildStart() {
     const lv = $('levels');
+    lv.innerHTML = '';
     LEVELS.forEach(([id, label, ex]) => {
       const b = document.createElement('button');
       b.className = 'sel' + (id === mode ? ' on' : '');
@@ -307,6 +308,7 @@
       lv.appendChild(b);
     });
     const co = $('counts');
+    co.innerHTML = '';
     [2, 3].forEach(n => {
       const b = document.createElement('button');
       b.className = 'sel' + (n === pcount ? ' on' : '');
@@ -327,6 +329,7 @@
       nm.appendChild(inp);
     }
     const rs = $('roundsSel');
+    rs.innerHTML = '';
     [5, 10, 15].forEach(n => {
       const b = document.createElement('button');
       b.className = 'sel' + (n === roundsTotal ? ' on' : '');
