@@ -11,8 +11,8 @@ Zielgruppe: Schüler:innen (Klasse 5–10 und gymnasiale Oberstufe) und Patenkin
 | Mathe-Racer (Retrowave) | Retrowave, Stand 15.11.2026 | [Mathe_Racer_Retrowave.html](Mathe_Racer_Retrowave.html) |
 | Rechen-Schlange | V2, Stand 15.11.2026 | [Rechen_Schlange_V2.html](Rechen_Schlange_V2.html) |
 | Parkplatz-Puzzle | 360 Level, Stand 05.12.2026 | [Parkplatz_Puzzle.html](Parkplatz_Puzzle.html) |
-| Ableit-Schlange | V1, Stand 08.12.2026 | [Ableit_Schlange.html](Ableit_Schlange.html) |
-| Mathe-Racer: Ableit-Abfahrt | Stand 08.12.2026 | [Mathe_Racer_Ableit_Abfahrt.html](Mathe_Racer_Ableit_Abfahrt.html) |
+| Ableit-Schlange | V1.1, Stand 08.12.2026 | [Ableit_Schlange.html](Ableit_Schlange.html) |
+| Mathe-Racer: Ableit-Abfahrt | V1.1, Stand 08.12.2026 | [Mathe_Racer_Ableit_Abfahrt.html](Mathe_Racer_Ableit_Abfahrt.html) |
 
 Zum Testen: Datei im Link öffnen → `Raw`-Ansicht → herunterladen und im Browser öffnen.
 
@@ -50,10 +50,10 @@ const TRACKS = {
 ## Abgeleitete Spiele (Oberstufe)
 
 ### 🐍 Ableit-Schlange
-[`Ableit_Schlange.html`](Ableit_Schlange.html) – Rechen-Schlange-Vorlage, umgerüstet auf das Ableiten mit Potenz- und Faktorregel: Oben steht f(x), auf dem Spielfeld liegen drei Antwort-Pills – die richtige Ableitung und zwei Distraktoren aus typischen Fehlvorstellungen (Exponent bleibt stehen, Faktor n vergessen, konstanter Faktor c vergessen, nur Zähler erniedrigt, Vorzeichen vergessen). Level: Potenzregel (inkl. konstanter Funktionen), Faktorregel (inkl. Bruch-Faktoren wie ½x⁴), negative Exponenten, Bruch-Exponenten (Wurzeln als xᵖ/q) und Mix. Anzeige in Potenzschreibweise mit Unicode-Exponenten (z. B. x⁻¹⁄²).
+[`Ableit_Schlange.html`](Ableit_Schlange.html) – Rechen-Schlange-Vorlage, umgerüstet auf das Ableiten mit Potenz- und Faktorregel: Oben steht f(x), auf dem Spielfeld liegen drei Antwort-Pills – die richtige Ableitung und zwei Distraktoren aus typischen Fehlvorstellungen (Exponent bleibt stehen, Faktor n vergessen, konstanter Faktor c vergessen, nur Zähler erniedrigt, Vorzeichen vergessen). Level: Potenzregel (inkl. konstanter Funktionen), Faktorregel (inkl. Bruch-Faktoren wie ½x⁴), negative Exponenten, Bruch-Exponenten (Wurzeln) und Mix. Seit V1.1 mit echter hochgestellter Exponenten-Schrift (HTML-`<sup>` statt Mini-Unicode) und größeren Pills: Bruch-Exponenten wie x⁻¹⁄² sind auch auf dem Handy klar lesbar.
 
 ### 🏎️ Mathe-Racer: Ableit-Abfahrt
-[`Mathe_Racer_Ableit_Abfahrt.html`](Mathe_Racer_Ableit_Abfahrt.html) – Retrowave-Racer mit zwei zusätzlichen Oberstufen-Strecken: `ableit1` (Potenz- & Faktorregel inkl. Konstanten und Bruch-Faktoren) und `ableit2` (negative und Bruch-Exponenten). Oben steht f(x) → f′(x) = ?, gelenkt wird in die Spur mit der richtigen Ableitung. Alle Mittelstufen-Strecken bleiben erhalten.
+[`Mathe_Racer_Ableit_Abfahrt.html`](Mathe_Racer_Ableit_Abfahrt.html) – Retrowave-Racer, komplett auf Ableitungen umgerüstet: Es gibt nur noch drei Strecken – `ableit1` (Potenz- & Faktorregel inkl. Konstanten und Bruch-Faktoren), `ableit2` (negative und Bruch-Exponenten) und `mix`. Die Mittelstufen-Strecken sind entfernt. Oben steht f(x) → f′(x) = ?, gelenkt wird in die Spur mit der richtigen Ableitung; auch hier echte hochgestellte Exponenten statt Mini-Unicode.
 
 Beide Spiele teilen sich denselben Ableitungs-Generator `aufgabe(cN, cD, eN, eD)` für f(x) = (cN/cD)·x^(eN/eD): Er erzeugt die richtige Ableitung c·n·x^(n−1) und einen Pool typischer Schülerfehler, aus dem pro Aufgabe zwei Distraktoren gezogen werden – die Fehlerarten entsprechen der Aufgabe „Finde den Fehler" des begleitenden Arbeitsblatts (Potenz-/Faktorregel).
 

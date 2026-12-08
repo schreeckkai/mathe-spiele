@@ -68,7 +68,7 @@
 </style>
 </head>
 <body>
-<header><h1>MATHE-RACER <span style="font-size:12px;color:var(--dim)">v3</span></h1><span class="brand">Kai's Spiele</span></header>
+<header><h1>MATHE-RACER <span style="font-size:12px;color:var(--dim)">Ableit-Edition</span></h1><span class="brand">Kai's Spiele</span></header>
 <div class="hud">
   <span>Tor <b id="gateNr">0</b>/<b id="gateMax">10</b></span>
   <div class="trackbar"><div class="you" id="barYou"></div><div class="rival" id="barRival"></div></div>
@@ -84,18 +84,11 @@
 <div class="overlay" id="menu">
   <div class="card">
     <h2>MATHE-RACER</h2>
-    <p>Renne gegen den Rivalen! Vor jedem Tor steht eine Aufgabe – lenke in die Spur mit der richtigen Antwort. Richtig = Boost, falsch = der Rivale zieht vorbei. Steuern: ◀ ▶ Buttons, Pfeiltasten oder tippen.</p>
+    <p>Renne gegen den Rivalen! Vor jedem Tor steht eine Funktion f(x) – lenke in die Spur mit der richtigen Ableitung f′(x). Richtig = Boost, falsch = der Rivale zieht vorbei. Steuern: ◀ ▶ Buttons, Pfeiltasten oder tippen.</p>
     <div class="levels">
-      <button class="level" data-track="ableit1">Ableit-Abfahrt<small>Potenz- &amp; Faktorregel · Oberstufe</small></button>
-      <button class="level" data-track="ableit2">Exponenten-Extrem<small>negative &amp; Bruch-Exponenten · Oberstufe</small></button>
-      <button class="level" data-track="pvs">Turbo-Start<small>Punkt vor Strich · Klasse 5</small></button>
-      <button class="level" data-track="units">Größen-GP<small>Einheiten &amp; Größen · Klasse 5–6</small></button>
-      <button class="level" data-track="bruch">Bruch-Boulevard<small>Brüche · Klasse 6–7</small></button>
-      <button class="level" data-track="prozent">Prozent-Piste<small>Prozent &amp; Dreisatz · Klasse 7–8</small></button>
-      <button class="level" data-track="terme">Terme-Tunnel<small>Gleichungen · Klasse 8–9</small></button>
-      <button class="level" data-track="pytta">Pythagoras-Highway<small>rechtwinklig · Klasse 9</small></button>
-      <button class="level" data-track="zufall">Zufalls-Zone<small>Wahrscheinlichkeit · Klasse 9–10</small></button>
-      <button class="level" data-track="alles">Alles-Champion<small>Mittelstufe komplett</small></button>
+      <button class="level" data-track="ableit1">Ableit-Abfahrt<small>Potenz- &amp; Faktorregel</small></button>
+      <button class="level" data-track="ableit2">Exponenten-Extrem<small>negative &amp; Bruch-Exponenten</small></button>
+      <button class="level" data-track="mix">Ableit-Mix<small>alles zusammen</small></button>
     </div>
     <p style="margin-top:14px;font-weight:600;color:var(--text)">Tempo</p>
     <div class="levels speeds">
@@ -104,7 +97,7 @@
       <button class="speed" data-speed="turbo">Turbo<small>für Profis</small></button>
     </div>
     <button class="primary" id="startBtn">MOTOR AN!</button>
-    <p class="hint">Läuft offline im Browser · Tag der offenen Tür</p>
+    <p class="hint">Läuft offline im Browser · Oberstufe: Ableitungen (Potenz- &amp; Faktorregel)</p>
   </div>
 </div>
 
@@ -196,74 +189,29 @@
     krumme: () => Math.random() < .5 ? ABLEIT.negativ() : ABLEIT.bruch()
   };
 
+
+  // Exponenten lesbar machen: Unicode-Exponent abtrennen, als normale Ziffern ausgeben
+  const SUPREV = { '⁻':'-', '⁄':'/', '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9' };
+  function splitTerm(s) {
+    const m = s.match(/^(.*x)([⁻⁰¹²³⁴⁵⁶⁷⁸⁹⁄]+)$/);
+    if (m) return { base: m[1], exp: m[2].split('').map(c => SUPREV[c] || c).join('') };
+    return { base: s, exp: '' };
+  }
+  function htmlTerm(s) {
+    const t = splitTerm(s);
+    return t.exp ? t.base + '<sup>' + t.exp + '</sup>' : s;
+  }
+
   const TRACKS = {
-    pvs: () => { // Punkt vor Strich
-      const a = rnd(9) + 2, b = rnd(9) + 2, c = rnd(9) + 2;
-      if (Math.random() < .5) return q(`${a} + ${b} · ${c}`, a + b * c);
-      const d = rnd(8) + 2, e = d * (rnd(8) + 2), f = rnd(9) + 2;
-      return q(`(${e} : ${d} + ${f}) · 2`, (e / d + f) * 2);
-    },
-    units: () => { // Größen & Einheiten
-      const t = pick([
-        () => { const m = rnd(9) + 2, km = rnd(9) + 1; return q(`${km},${m} km = ? m`, km * 1000 + m * 100); },
-        () => { const kg = rnd(9) + 2, g = rnd(9) + 1; return q(`${kg} kg ${g} g = ? g`, kg * 1000 + g); },
-        () => { const h = rnd(9) + 1, min = rnd(11) * 5; return q(`${h} h ${min} min = ? min`, h * 60 + min); },
-        () => { const cm = (rnd(9) + 1) * 10, mm = rnd(9) + 1; return q(`${cm} cm + ${mm} mm = ? mm`, cm * 10 + mm); }
-      ]); return t();
-    },
-    bruch: () => { // Brüche
-      const t = pick([
-        () => { const b = pick([2,3,4,6,8]), n1 = rnd(b - 1) + 1, n2 = rnd(b - 1) + 1; return q(`${n1}/${b} + ${n2}/${b} = ?/${b}`, n1 + n2); },
-        () => { const b = pick([3,4,5,6,8,10]), n = rnd(b - 1) + 1, g = (rnd(4) + 1) * b; return q(`${n}/${b} von ${g} = ?`, g / b * n); },
-        () => { const b1 = pick([2,3,4]), n1 = rnd(b1 - 1) + 1, b2 = pick([2,3,4,6]), n2 = rnd(b2 - 1) + 1; return q(`${n1}/${b1} · ${n2}/${b2} = ?`, (n1 * n2) / (b1 * b2)); },
-        () => { const b = pick([2,4,5,8,10]), n = rnd(b - 2) + 2; return q(`${n * 100}/${b * 100} = ? %`, n * 100 / b); }
-      ]); return t();
-    },
-    prozent: () => { // Prozent & Dreisatz
-      const p = pick([10, 20, 25, 50, 5, 75]), g = (rnd(9) + 1) * 40;
-      const t = pick([
-        () => q(`${p} % von ${g}`, g * p / 100),
-        () => q(`${g * 100 / p} von ${g * 100 / p} → wie viel % sind ${g}?`, p),
-        () => { const gr = g * p / 100; return q(`${g} ab ${p} % Rabatt = ?`, g - gr); }
-      ]); return t();
-    },
-    terme: () => { // Terme & lineare Gleichungen
-      const x = rnd(9) + 2, a = rnd(5) + 1, b = rnd(9) + 1;
-      return q(`${a}x + ${b} = ${a * x + b}   →   x = ?`, x);
-    },
-    pytta: () => { // Pythagoras: 3-4-5, 6-8-10, 5-12-13, 8-15-17, 9-12-15
-      const tri = pick([[3,4],[6,8],[5,12],[8,15],[9,12],[7,24]]);
-      const [a, b] = tri; const c = Math.sqrt(a * a + b * b);
-      const t = pick([
-        () => q(`a = ${a}, b = ${b}   →   c = ?`, c),
-        () => q(`c = ${c}, a = ${a}   →   b = ?`, b)
-      ]); return t();
-    },
-    zufall: () => { // Wahrscheinlichkeit
-      const t = pick([
-        () => { const r = rnd(3) + 1, s = rnd(3) + 2; return q(`Würfel: P(„${r} oder ${s}“) = ?/6`, 2); },
-        () => { const n = rnd(3) + 2; return q(`Münze: ${n}× Kopf in Folge = 1/?`, Math.pow(2, n)); },
-        () => { const r = rnd(5) + 1; return q(`Würfel: P(„> ${r}“) = ?/6`, 6 - r); },
-        () => { const w = pick([2,3,4,5,6]); return q(`Urnenspiel: 1 aus ${w} Rot und ${w} Blau → P(Rot) = ?/${2 * w}`, w); }
-      ]); return t();
-    },
-    ableit1: () => ABLEIT.potenzFaktor(),
-    ableit2: () => ABLEIT.krumme(),
-    alles: () => TRACKS[pick(['pvs','units','bruch','prozent','terme','pytta','zufall'])]()
+    ableit1: () => ABLEIT.potenzFaktor(),   // Potenz- & Faktorregel
+    ableit2: () => ABLEIT.krumme(),          // negative & Bruch-Exponenten
+    mix: () => Math.random() < .5 ? ABLEIT.potenzFaktor() : ABLEIT.krumme()
   };
 
   function fmt(v) {
     if (typeof v === 'string') return v;
     if (Number.isInteger(v)) return String(v);
     return String(Math.round(v * 1000) / 1000).replace('.', ',');
-  }
-  function q(text, answer) {
-    const set = new Set([answer]);
-    const cand = [answer + 1, answer - 1, answer + 2, answer * 2, Math.round(answer / 2), answer + 10, answer - 10, answer + 6];
-    for (const c of cand) if (c > 0 && set.size < 3) set.add(c);
-    while (set.size < 3) set.add(answer + set.size * 4);
-    const opts = [...set].sort(() => Math.random() - .5);
-    return { text, answer, opts: opts.map(fmt) };
   }
 
   const LANES = [-1, 0, 1];
@@ -294,7 +242,7 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
-  function fb(msg, color) { const el = document.getElementById('fb'); el.textContent = msg; el.style.color = color; }
+  function fb(msg, color) { const el = document.getElementById('fb'); el.innerHTML = msg; el.style.color = color; }
   function hud() {
     document.getElementById('gateNr').textContent = gate;
     document.getElementById('barYou').style.width = (youPos * 100) + '%';
@@ -305,7 +253,7 @@
     question = TRACKS[track]();
     correct = fmt(question.answer);
     answered = false; gateY = -60; targetLane = 0;
-    document.querySelector('#question .q').textContent = question.text + (question.suffix || '  = ?');
+    document.querySelector('#question .q').innerHTML = htmlTerm(question.text) + (question.suffix || '  = ?');
     fb('Wähle die richtige Spur!', C.dim);
   }
 
@@ -349,7 +297,7 @@
         flash = { c: C.cyan, a: 0.3 };
         floatTxt = { txt: 'BOOST!', c: C.cyan, y: H - 130, a: 1 };
       } else {
-        rivalPos += 0.02; fb(`Falsch! Richtig: ${correct}`, C.red);
+        rivalPos += 0.02; fb(`Falsch! Richtig: f′(x) = ${htmlTerm(correct)}`, C.red);
         burst(px, H - 105, [C.red, '#ff9a8a', C.pink], 20);
         flash = { c: C.red, a: 0.35 };
         shake = 16;
@@ -450,16 +398,27 @@
       const s = .3 + t * .7;
       question.opts.forEach((opt, i) => {
         const x = laneScreenX(LANES[i], t);
-        ctx.font = `800 ${Math.round(15 + 15 * s)}px system-ui`;
-        const tw = ctx.measureText(opt).width + 26 * s + 10, th = 26 + 16 * s;
+        const F = Math.round(15 + 15 * s);
+        const parts = splitTerm(opt);
+        ctx.font = `800 ${F}px system-ui`;
+        const wb = ctx.measureText(parts.base).width;
+        let we = 0;
+        if (parts.exp) { ctx.font = `800 ${Math.round(F * 0.72)}px system-ui`; we = ctx.measureText(parts.exp).width; }
+        const tw = wb + we + 26 * s + 10, th = 26 + 16 * s;
         ctx.save();
         ctx.shadowColor = C.violet; ctx.shadowBlur = 24;
         ctx.fillStyle = 'rgba(16,10,38,.94)';
         rr(x - tw / 2, gy - th / 2, tw, th, 9); ctx.fill();
         ctx.strokeStyle = C.violet; ctx.lineWidth = 2; ctx.stroke();
         ctx.shadowBlur = 0;
-        ctx.fillStyle = C.text; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(opt, x, gy);
+        ctx.fillStyle = C.text; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        const x0 = x - (wb + we) / 2;
+        ctx.font = `800 ${F}px system-ui`;
+        ctx.fillText(parts.base, x0, gy);
+        if (parts.exp) {
+          ctx.font = `800 ${Math.round(F * 0.72)}px system-ui`;
+          ctx.fillText(parts.exp, x0 + wb, gy - F * 0.26);
+        }
         ctx.restore();
       });
     }

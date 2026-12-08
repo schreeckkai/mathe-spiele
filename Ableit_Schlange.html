@@ -258,6 +258,17 @@
     if (en === 0) return cs === '' ? '1' : (cs === '-' ? '-1' : cs);
     return cs + 'x' + ((en === 1 && ed === 1) ? '' : sup(en + (ed === 1 ? '' : '/' + ed)));
   }
+  // Exponenten lesbar machen: Unicode-Exponent am Ende abtrennen und als normale Ziffern ausgeben
+  const SUPREV = { '⁻':'-', '⁄':'/', '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9' };
+  function splitTerm(s) {
+    const m = s.match(/^(.*x)([⁻⁰¹²³⁴⁵⁶⁷⁸⁹⁄]+)$/);
+    if (m) return { base: m[1], exp: m[2].split('').map(c => SUPREV[c] || c).join('') };
+    return { base: s, exp: '' };
+  }
+  function htmlTerm(s) {
+    const t = splitTerm(s);
+    return t.exp ? t.base + '<sup>' + t.exp + '</sup>' : s;
+  }
   // f(x) = (cN/cD)·x^(eN/eD) – Distraktoren sind typische Schülerfehler
   function aufgabe(cN, cD, eN, eD) {
     const orig = eN === 0 ? koeff(cN, cD) : term(cN, cD, eN, eD);
@@ -309,7 +320,7 @@
     const mq = MODES[mode]();
     question = mq; correct = mq.answer;
     document.getElementById('question').innerHTML =
-      mq.text + '  <span class="prompt">→ f′(x) = ?</span><span class="feedback" id="feedback"></span>';
+      htmlTerm(mq.text) + '  <span class="prompt">→ f′(x) = ?</span><span class="feedback" id="feedback"></span>';
     placeFoods(mq.opts);
   }
 
@@ -359,7 +370,7 @@
 
   function feedback(msg, color) {
     const el = document.getElementById('feedback');
-    if (el) { el.textContent = msg; el.style.color = color; }
+    if (el) { el.innerHTML = msg; el.style.color = color; }
   }
 
   function tick() {
@@ -393,7 +404,7 @@
         if (lives <= 0) { updateHud(); return gameOver(false); }
         updateHud();
         placeFoods(question.opts);
-        feedback(`Falsch! Richtig ist f′(x) = ${correct}. Nochmal!`, COLORS.wrong);
+        feedback(`Falsch! Richtig ist f′(x) = ${htmlTerm(correct)}. Nochmal!`, COLORS.wrong);
       }
     } else if (growth > 0) {
       growth--;
@@ -420,18 +431,27 @@
       ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, canvas.height); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(canvas.width, i * CELL); ctx.stroke();
     }
-    // Futter = Ableitungen (Antwort-Pills)
+    // Futter = Ableitungen (Antwort-Pills mit echtem hochgestelltem Exponenten)
     foods.forEach(fd => {
       const cx = (fd.x + 0.5) * CELL, cy = (fd.y + 0.5) * CELL;
-      ctx.font = 'bold 13px system-ui';
-      const tw = ctx.measureText(fd.val).width;
-      const w = tw + 14, h = 22;
+      const t = splitTerm(fd.val);
+      ctx.font = 'bold 15px system-ui';
+      const wb = ctx.measureText(t.base).width;
+      let we = 0;
+      if (t.exp) { ctx.font = 'bold 11px system-ui'; we = ctx.measureText(t.exp).width; }
+      const w = wb + we + 14, h = 26;
       ctx.fillStyle = '#12161d';
-      rr(cx - w / 2, cy - h / 2, w, h, 8); ctx.fill();
+      rr(cx - w / 2, cy - h / 2, w, h, 9); ctx.fill();
       ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = COLORS.text;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(fd.val, cx, cy + 0.5);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const x0 = cx - (wb + we) / 2;
+      ctx.font = 'bold 15px system-ui';
+      ctx.fillText(t.base, x0, cy + 1);
+      if (t.exp) {
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillText(t.exp, x0 + wb, cy - 6);
+      }
     });
     // Schlange
     snake.forEach((s, i) => {
