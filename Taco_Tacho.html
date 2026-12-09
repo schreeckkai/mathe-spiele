@@ -37,14 +37,14 @@
   .tick.zero{bottom:28px;height:14px;width:3px;background:var(--text)}
   .tick.zero span{top:18px;color:var(--text);font-weight:600}
   .startflag{position:absolute;bottom:44px;transform:translateX(-50%)}
-  .taco-wrap{position:absolute;bottom:36px;width:76px;z-index:2}
-  svg.taco{display:block;width:76px;transform-origin:50% 90%}
-  .speedlines{position:absolute;right:82%;top:18px;width:36px;height:44px;opacity:0}
+  .taco-wrap{position:absolute;bottom:36px;width:120px;z-index:2}
+  svg.taco{display:block;width:120px;transform-origin:50% 95%}
+  .speedlines{position:absolute;right:86%;top:12px;width:36px;height:44px;opacity:0}
   .speedlines i{position:absolute;right:0;height:3px;border-radius:2px;background:var(--muted)}
   .speedlines i:nth-child(1){top:0;width:24px}
   .speedlines i:nth-child(2){top:14px;width:34px}
   .speedlines i:nth-child(3){top:28px;width:18px}
-  .speedlines.rev{right:auto;left:82%}
+  .speedlines.rev{right:auto;left:86%}
   .grid{display:grid;grid-template-columns:minmax(300px,350px) 1fr;gap:12px;margin-bottom:12px}
   .odometer{font-size:46px;font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums;line-height:1.1}
   .odometer .unit{font-size:18px;color:var(--muted);font-weight:400;margin-left:6px}
@@ -103,18 +103,31 @@
   </div>
   <div class="taco-wrap" id="tacoWrap">
     <div class="speedlines" id="speedlines"><i></i><i></i><i></i></div>
-    <svg class="taco" id="tacoSvg" viewBox="0 0 120 96">
-      <circle cx="36" cy="27" r="7" fill="#FC6255"/>
-      <circle cx="60" cy="21" r="7.5" fill="#FC6255"/>
-      <circle cx="84" cy="27" r="7" fill="#FC6255"/>
-      <path d="M14 30 Q20 12 28 28 Q36 8 44 28 Q52 10 60 28 Q68 8 76 28 Q84 12 92 28 Q100 16 106 30 Z" fill="#83C167"/>
-      <path d="M10 28 Q60 110 110 28 Q60 74 10 28 Z" fill="#F0AC5F"/>
-      <path d="M17 31 Q60 79 103 31" fill="none" stroke="#d18a3c" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="47" cy="56" r="4.2" fill="#0e1218"/>
-      <circle cx="73" cy="56" r="4.2" fill="#0e1218"/>
-      <circle cx="48.6" cy="54.4" r="1.5" fill="#e8eaed"/>
-      <circle cx="74.6" cy="54.4" r="1.5" fill="#e8eaed"/>
-      <path d="M53 63 Q60 68 67 63" fill="none" stroke="#6b4423" stroke-width="2.6" stroke-linecap="round"/>
+    <svg class="taco" id="tacoSvg" viewBox="0 0 200 80">
+      <defs>
+        <g id="rad">
+          <circle r="13" fill="#0e1218"/>
+          <circle r="9.5" fill="#1a2028"/>
+          <path d="M0 0L0 -8.5M0 0L-6.9 -2.6M0 0L-4.25 6.9M0 0L4.25 6.9M0 0L6.9 -2.6" stroke="#cfd6dd" stroke-width="2" stroke-linecap="round"/>
+          <circle r="2.6" fill="#E10600"/>
+        </g>
+      </defs>
+      <path d="M8 62 L6 50 Q6 40 20 38 L68 34 L82 20 L108 20 L132 34 L186 40 Q198 44 198 54 L198 62 L176 62 A21 21 0 0 0 134 62 L66 62 A21 21 0 0 0 24 62 L8 62 Z" fill="#E10600"/>
+      <rect x="8" y="57" width="14" height="5" rx="2" fill="#A30D00"/>
+      <rect x="68" y="57" width="64" height="5" rx="2" fill="#A30D00"/>
+      <rect x="178" y="57" width="18" height="5" rx="2" fill="#A30D00"/>
+      <path d="M74 33 L86 23.5 L106 23.5 L127 33 Z" fill="#1c2630"/>
+      <path d="M97 23.5 L97 33" stroke="#E10600" stroke-width="2.5"/>
+      <path d="M129 32 L138 27 L139 30 L131 34 Z" fill="#A30D00"/>
+      <rect x="68" y="40" width="30" height="2.4" rx="1.2" fill="#7f0b00"/>
+      <rect x="68" y="44.5" width="30" height="2.4" rx="1.2" fill="#7f0b00"/>
+      <rect x="68" y="49" width="30" height="2.4" rx="1.2" fill="#7f0b00"/>
+      <rect x="68" y="53.5" width="30" height="2.4" rx="1.2" fill="#7f0b00"/>
+      <path d="M102 34 L100 58" stroke="#7f0b00" stroke-width="1.3" fill="none"/>
+      <path d="M150 35.4 L182 38.8" stroke="#7f0b00" stroke-width="1" fill="none" opacity="0.8"/>
+      <rect x="5.5" y="40" width="3" height="6" rx="1" fill="#2f0a05"/>
+      <use href="#rad" x="45" y="62"/>
+      <use href="#rad" x="155" y="62"/>
     </svg>
   </div>
 </section>
@@ -466,10 +479,10 @@ function updateTaco(){
   if (!el.track.clientWidth) return;
   var f = st.fn, a = ana;
   var s = f.s(st.t), v = f.v(st.t);
-  el.tacoWrap.style.left = (trackX(s) - 38) + 'px';
+  el.tacoWrap.style.left = (trackX(s) - 60) + 'px';
   var dir = v >= 0 ? 1 : -1;
   var sp = Math.min(1, Math.abs(v) / a.vAbsMax);
-  var rot = sp > 0.02 ? Math.sin(st.wob) * (1.5 + 4 * sp) : 0;
+  var rot = sp > 0.02 ? Math.sin(st.wob) * (0.6 + 2.2 * sp) : 0;
   el.tacoSvg.style.transform = 'scaleX(' + dir + ') rotate(' + rot.toFixed(2) + 'deg)';
   var op = Math.max(0, Math.min(1, (sp - 0.22) / 0.6)) * 0.85;
   el.speedlines.style.opacity = op.toFixed(2);
