@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taco-Tacho: Bestand &amp; Ableitung</title>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#0e1218; --panel2:#12161d; --line:#1e2430; --line2:#2a3140;
+    --text:#e8eaed; --muted:#8b94a3;
+    --blue:#58C4DD; --yellow:#FFD35A; --green:#83C167; --red:#FC6255; --gold:#F0AC5F; --teal:#5CD0B3; --brown:#644533;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:1180px;margin:0 auto}
+  header{margin-bottom:14px}
+  .brand-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  h1{font-size:26px;font-weight:700}
+  .wordmark{font-family:"Comic Sans MS","Comic Neue",cursive;color:var(--brown);font-size:13px;margin-left:auto}
+  .subtitle{color:var(--muted);font-size:14px;margin-top:6px;max-width:75ch;line-height:1.5}
+  .badge{display:inline-block;margin-top:8px;font-size:11px;color:var(--teal);border:1px solid var(--teal);border-radius:999px;padding:3px 10px;letter-spacing:.03em}
+  .fns{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0}
+  .fn-group{display:flex;flex-direction:column;gap:6px}
+  .fn-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;font-family:Georgia,serif;font-style:italic}
+  .chip:hover{border-color:var(--teal)}
+  .chip.active{border-color:var(--teal);color:var(--teal);background:rgba(92,208,179,.08)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .panel.display{display:flex;flex-direction:column;justify-content:center}
+  h2{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center}
+  .dot{width:8px;height:8px;border-radius:2px;margin-right:8px;flex:none}
+  .dot.blue{background:var(--blue)} .dot.yellow{background:var(--yellow)}
+  .track-panel{position:relative;height:132px;overflow:hidden;margin-bottom:12px}
+  .roadline{position:absolute;left:9%;right:9%;bottom:42px;height:2px;background:var(--line2)}
+  .tick{position:absolute;bottom:34px;width:2px;height:8px;background:#3a4356;transform:translateX(-50%)}
+  .tick span{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap}
+  .tick.zero{bottom:28px;height:14px;width:3px;background:var(--text)}
+  .tick.zero span{top:18px;color:var(--text);font-weight:600}
+  .startflag{position:absolute;bottom:44px;transform:translateX(-50%)}
+  .taco-wrap{position:absolute;bottom:36px;width:76px;z-index:2}
+  svg.taco{display:block;width:76px;transform-origin:50% 90%}
+  .speedlines{position:absolute;right:82%;top:18px;width:36px;height:44px;opacity:0}
+  .speedlines i{position:absolute;right:0;height:3px;border-radius:2px;background:var(--muted)}
+  .speedlines i:nth-child(1){top:0;width:24px}
+  .speedlines i:nth-child(2){top:14px;width:34px}
+  .speedlines i:nth-child(3){top:28px;width:18px}
+  .speedlines.rev{right:auto;left:82%}
+  .grid{display:grid;grid-template-columns:minmax(300px,350px) 1fr;gap:12px;margin-bottom:12px}
+  .odometer{font-size:46px;font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums;line-height:1.1}
+  .odometer .unit{font-size:18px;color:var(--muted);font-weight:400;margin-left:6px}
+  .digital{font-size:26px;font-weight:600;color:var(--yellow);font-variant-numeric:tabular-nums}
+  .digital .unit{font-size:14px;color:var(--muted);font-weight:400}
+  .math{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:15px;margin-top:8px}
+  .math.s{color:var(--blue)} .math.v{color:var(--yellow)}
+  .link-line{font-size:12px;color:var(--muted);margin-top:10px;display:flex;align-items:center}
+  .link-line .sq{width:7px;height:7px;border-radius:2px;margin-right:7px;flex:none}
+  .gauge-box{display:flex;justify-content:center;margin:0 0 4px}
+  .gauge-box svg{width:100%;max-width:270px;display:block}
+  canvas.graph{width:100%;height:252px;display:block;touch-action:none;cursor:crosshair;border-radius:6px}
+  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .btn{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer}
+  .btn:hover{border-color:var(--teal)}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#062018;font-weight:600}
+  .time-box{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap}
+  .time-box b{color:var(--text);font-weight:600}
+  #done{color:var(--gold);font-size:12px}
+  input[type=range]{flex:1;min-width:150px;accent-color:var(--teal)}
+  .speed-grp{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+  .speed-grp button{background:transparent;border:none;color:var(--muted);padding:8px 10px;font-size:12px;cursor:pointer;border-right:1px solid var(--line2)}
+  .speed-grp button:last-child{border-right:none}
+  .speed-grp button.active{color:var(--teal);background:rgba(92,208,179,.1)}
+  .caption{font-size:13px;color:var(--muted);margin-bottom:8px}
+  footer{font-size:11px;color:#5a626e;margin-top:14px;line-height:1.6}
+  @media (max-width:880px){ .grid{grid-template-columns:1fr} canvas.graph{height:220px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <h1>Taco-Tacho</h1>
+    <span class="wordmark">Mathe-Spiele</span>
+  </div>
+  <p class="subtitle">Wähle das Tempo v(t) des Tacos: Der Tacho zeigt die momentane Geschwindigkeit, also die Ableitung v(t) = s&prime;(t). Der Wegzähler zeigt den zurückgelegten Weg, also den Bestand s(t) = &int;v. Beide Anzeigen sind über den Hauptsatz verknüpft.</p>
+  <span class="badge">Q2.1 &middot; Von der Änderungsrate zum Bestand</span>
+</header>
+
+<nav class="fns" id="fns" aria-label="Funktionsauswahl"></nav>
+
+<section class="panel track-panel" id="track">
+  <h2><span class="dot blue"></span>Strecke: der Bestand auf der Zahlengeraden</h2>
+  <div class="roadline"></div>
+  <div id="ticks"></div>
+  <div class="startflag" id="startflag">
+    <svg width="16" height="22" viewBox="0 0 16 22">
+      <rect x="1" y="0" width="1.8" height="22" fill="#8b94a3"/>
+      <rect x="2.8" y="1" width="4" height="3.2" fill="#e8eaed"/>
+      <rect x="6.8" y="1" width="4" height="3.2" fill="#3a4356"/>
+      <rect x="10.8" y="1" width="3.6" height="3.2" fill="#e8eaed"/>
+      <rect x="2.8" y="4.2" width="4" height="3.2" fill="#3a4356"/>
+      <rect x="6.8" y="4.2" width="4" height="3.2" fill="#e8eaed"/>
+      <rect x="10.8" y="4.2" width="3.6" height="3.2" fill="#3a4356"/>
+    </svg>
+  </div>
+  <div class="taco-wrap" id="tacoWrap">
+    <div class="speedlines" id="speedlines"><i></i><i></i><i></i></div>
+    <svg class="taco" id="tacoSvg" viewBox="0 0 120 96">
+      <circle cx="36" cy="27" r="7" fill="#FC6255"/>
+      <circle cx="60" cy="21" r="7.5" fill="#FC6255"/>
+      <circle cx="84" cy="27" r="7" fill="#FC6255"/>
+      <path d="M14 30 Q20 12 28 28 Q36 8 44 28 Q52 10 60 28 Q68 8 76 28 Q84 12 92 28 Q100 16 106 30 Z" fill="#83C167"/>
+      <path d="M10 28 Q60 110 110 28 Q60 74 10 28 Z" fill="#F0AC5F"/>
+      <path d="M17 31 Q60 79 103 31" fill="none" stroke="#d18a3c" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="47" cy="56" r="4.2" fill="#0e1218"/>
+      <circle cx="73" cy="56" r="4.2" fill="#0e1218"/>
+      <circle cx="48.6" cy="54.4" r="1.5" fill="#e8eaed"/>
+      <circle cx="74.6" cy="54.4" r="1.5" fill="#e8eaed"/>
+      <path d="M53 63 Q60 68 67 63" fill="none" stroke="#6b4423" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<main class="grid">
+  <section class="panel display">
+    <h2><span class="dot blue"></span>Wegzähler (Bestand)</h2>
+    <div class="odometer"><span id="wegVal">0,00</span><span class="unit">m</span></div>
+    <div class="math s" id="sFormula"></div>
+    <div class="link-line"><span class="sq" style="background:var(--blue)"></span>s(t) ist die Fläche unter dem v-Graphen</div>
+  </section>
+  <section class="panel">
+    <h2><span class="dot blue"></span>Graph s: der Bestand mit Tangente</h2>
+    <canvas id="sGraph" class="graph"></canvas>
+  </section>
+  <section class="panel display">
+    <h2><span class="dot yellow"></span>Tacho (Ableitung)</h2>
+    <div class="gauge-box" id="gaugeBox"></div>
+    <div class="digital"><span id="tachoVal">0,00</span> <span class="unit">m/s</span></div>
+    <div class="math v" id="vFormula"></div>
+    <div class="link-line"><span class="sq" style="background:var(--yellow)"></span>v(t) ist die Steigung des s-Graphen</div>
+  </section>
+  <section class="panel">
+    <h2><span class="dot yellow"></span>Graph v: die Änderungsrate mit Fläche</h2>
+    <canvas id="vGraph" class="graph"></canvas>
+  </section>
+</main>
+
+<div class="controls">
+  <button class="btn primary" id="playBtn">&#9654; Start</button>
+  <button class="btn" id="resetBtn">&#10226; Reset</button>
+  <div class="time-box">t = <b id="tVal">0,0 s</b> <span id="done" style="display:none">&middot; Zeit abgelaufen</span></div>
+  <input type="range" id="slider" min="0" max="10" step="0.01" value="0" aria-label="Zeit">
+  <div class="speed-grp" id="speedGrp">
+    <button data-s="0.5">0,5&times;</button>
+    <button data-s="1" class="active">1&times;</button>
+    <button data-s="2">2&times;</button>
+    <button data-s="4">4&times;</button>
+  </div>
+</div>
+<p class="caption" id="caption"></p>
+
+<footer>
+  Tipp: Tippen oder klicken in die Graphen setzt die Zeit, die Leertaste startet und pausiert.<br>
+  Nach dem Video &bdquo;Die 15 Symbole der Analysis&ldquo; von Geheimcode &ndash; Mathematik (Kapitel &bdquo;Der Hauptsatz&ldquo;).
+</footer>
+
+<script>
+'use strict';
+var C = { blue:'#58C4DD', yellow:'#FFD35A', red:'#FC6255', text:'#e8eaed', muted:'#8b94a3', grid:'#1c2330', axis:'#3a4356' };
+var PAD = { L:48, R:14, T:16, B:30 };
+
+var FUNKTIONEN = [
+  { id:'p0', gruppe:'Polynome', chip:'v(t) = 2',
+    vHtml:'v(t) = 2', sHtml:'s(t) = 2t',
+    v:function(t){return 2;}, s:function(t){return 2*t;}, T:10,
+    text:'Konstantes Tempo: Der Wegzähler wächst gleichmäßig, die Fläche unter dem v-Graphen ist ein Rechteck.' },
+  { id:'p1', gruppe:'Polynome', chip:'v(t) = t',
+    vHtml:'v(t) = t', sHtml:'s(t) = 0,5t<sup>2</sup>',
+    v:function(t){return t;}, s:function(t){return 0.5*t*t;}, T:10,
+    text:'Lineares Tempo: Die Fläche unter dem v-Graphen ist ein Dreieck, der Weg wächst quadratisch.' },
+  { id:'p2', gruppe:'Polynome', chip:'v(t) = 0,5t<sup>2</sup>',
+    vHtml:'v(t) = 0,5t<sup>2</sup>', sHtml:'s(t) = t<sup>3</sup>/6',
+    v:function(t){return 0.5*t*t;}, s:function(t){return t*t*t/6;}, T:10,
+    text:'Quadratisches Tempo: Der Tacho steigt quadratisch, der Wegzähler kubisch.' },
+  { id:'p3', gruppe:'Polynome', chip:'v(t) = 0,03(t&minus;3)<sup>2</sup>(t&minus;7)<sup>2</sup>',
+    vHtml:'v(t) = 0,03&middot;(t &minus; 3)<sup>2</sup>(t &minus; 7)<sup>2</sup>', sHtml:'s(t) = 0,006t<sup>5</sup> &minus; 0,15t<sup>4</sup> + 1,42t<sup>3</sup> &minus; 6,3t<sup>2</sup> + 13,23t',
+    v:function(t){var a = t - 3, b = t - 7; return 0.03*a*a*b*b;}, s:function(t){return 0.006*t*t*t*t*t - 0.15*t*t*t*t + 1.42*t*t*t - 6.3*t*t + 13.23*t;}, T:10,
+    text:'Ampelfahrt: Das Taco rast los, hält an zwei Ampeln (v = 0 bei t = 3 und t = 7) und kriecht dazwischen. Genau dort hat der s-Graph waagerechte Tangenten.' },
+  { id:'e0', gruppe:'E-Funktionen', chip:'v(t) = e<sup>0,5t</sup>',
+    vHtml:'v(t) = e<sup>0,5t</sup>', sHtml:'s(t) = 2e<sup>0,5t</sup> &minus; 2',
+    v:function(t){return Math.exp(0.5*t);}, s:function(t){return 2*Math.exp(0.5*t) - 2;}, T:8,
+    text:'Exponentielles Beschleunigen: Tacho und Wegzähler explodieren, typisches e-Wachstum.' },
+  { id:'e1', gruppe:'E-Funktionen', chip:'v(t) = e<sup>&minus;t</sup>',
+    vHtml:'v(t) = e<sup>&minus;t</sup>', sHtml:'s(t) = 1 &minus; e<sup>&minus;t</sup>',
+    v:function(t){return Math.exp(-t);}, s:function(t){return 1 - Math.exp(-t);}, T:10,
+    text:'Exponentielles Abbremsen: Das Taco nähert sich dem Schätzwert 1 m, ohne ihn je ganz zu erreichen.' },
+  { id:'e2', gruppe:'E-Funktionen', chip:'v(t) = 2t&middot;e<sup>&minus;t</sup>',
+    vHtml:'v(t) = 2t&middot;e<sup>&minus;t</sup>', sHtml:'s(t) = 2 &minus; 2(t + 1)e<sup>&minus;t</sup>',
+    v:function(t){return 2*t*Math.exp(-t);}, s:function(t){return 2 - 2*(t+1)*Math.exp(-t);}, T:10,
+    text:'Produkt mit e: kurzer Sprint um t = 1, dann rollt das Taco aus. Der Weg pendelt sich bei 2 m ein.' },
+  { id:'t0', gruppe:'Trigonometrische Funktionen', chip:'v(t) = 3sin(t)',
+    vHtml:'v(t) = 3sin(t)', sHtml:'s(t) = 3 &minus; 3cos(t)',
+    v:function(t){return 3*Math.sin(t);}, s:function(t){return 3 - 3*Math.cos(t);}, T:4*Math.PI,
+    text:'Sinustempo: Das Taco schaukelt vor und zurück, die rote Fläche nimmt die blaue wieder mit.' },
+  { id:'t1', gruppe:'Trigonometrische Funktionen', chip:'v(t) = 3cos(t)',
+    vHtml:'v(t) = 3cos(t)', sHtml:'s(t) = 3sin(t)',
+    v:function(t){return 3*Math.cos(t);}, s:function(t){return 3*Math.sin(t);}, T:4*Math.PI,
+    text:'Vollgas am Start, später Rückwärtsgang: Der Bestand wird negativ, das Taco landet hinter der Startlinie.' },
+  { id:'t2', gruppe:'Trigonometrische Funktionen', chip:'v(t) = 2 + 2sin(t)',
+    vHtml:'v(t) = 2 + 2sin(t)', sHtml:'s(t) = 2t + 2 &minus; 2cos(t)',
+    v:function(t){return 2 + 2*Math.sin(t);}, s:function(t){return 2*t + 2 - 2*Math.cos(t);}, T:4*Math.PI,
+    text:'Grundtempo mit Schaukel: v bleibt positiv, der Weg wächst wellig, aber ohne Rückschritt.' }
+];
+
+var FMT = {};
+function de(x, d){
+  if (d === undefined) d = 2;
+  if (!FMT[d]) FMT[d] = new Intl.NumberFormat('de-DE', {minimumFractionDigits:d, maximumFractionDigits:d});
+  return FMT[d].format(x);
+}
+function decOf(step){
+  var d = 0, s = step;
+  while (s < 0.999999 && d < 4){ s *= 10; d++; }
+  return d;
+}
+function niceStep(raw, n){
+  var st = raw / n;
+  var mag = Math.pow(10, Math.floor(Math.log10(st)));
+  var nm = st / mag;
+  return (nm <= 1 ? 1 : nm <= 2 ? 2 : nm <= 5 ? 5 : 10) * mag;
+}
+function niceCeil(x){
+  var mag = Math.pow(10, Math.floor(Math.log10(x)));
+  var nm = x / mag;
+  var opts = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+  for (var i = 0; i < opts.length; i++){ if (nm <= opts[i] + 1e-9) return opts[i] * mag; }
+  return 10 * mag;
+}
+
+var st = { fn: FUNKTIONEN[0], t: 0, playing: false, speed: 1, finished: false, wob: 0, dirty: true };
+var ana = null, gState = null, tickEls = [], sliderActive = false;
+
+function $id(id){ return document.getElementById(id); }
+var el = {
+  fns: $id('fns'), track: $id('track'), ticks: $id('ticks'), startflag: $id('startflag'),
+  tacoWrap: $id('tacoWrap'), tacoSvg: $id('tacoSvg'), speedlines: $id('speedlines'),
+  wegVal: $id('wegVal'), tachoVal: $id('tachoVal'), sFormula: $id('sFormula'), vFormula: $id('vFormula'),
+  gaugeBox: $id('gaugeBox'), sGraph: $id('sGraph'), vGraph: $id('vGraph'),
+  playBtn: $id('playBtn'), resetBtn: $id('resetBtn'), tVal: $id('tVal'), done: $id('done'),
+  slider: $id('slider'), speedGrp: $id('speedGrp'), caption: $id('caption')
+};
+
+function analyse(f){
+  var N = 400, ts = [], vs = [], ss = [];
+  var vMin = Infinity, vMax = -Infinity, sMin = Infinity, sMax = -Infinity;
+  for (var i = 0; i <= N; i++){
+    var t = f.T * i / N, v = f.v(t), s = f.s(t);
+    ts.push(t); vs.push(v); ss.push(s);
+    if (v < vMin) vMin = v; if (v > vMax) vMax = v;
+    if (s < sMin) sMin = s; if (s > sMax) sMax = s;
+  }
+  var sLo = Math.min(0, sMin), sHi = Math.max(0, sMax);
+  var sPad = Math.max((sHi - sLo) * 0.08, 0.02);
+  var vLo = Math.min(0, vMin), vHi = vMax;
+  var vPad = Math.max((vHi - vLo) * 0.08, Math.abs(vHi) * 0.06, 0.05);
+  var span = Math.max(sHi - sLo, 0.02);
+  return { ts:ts, vs:vs, ss:ss, vMin:vMin, vMax:vMax, sMin:sMin, sMax:sMax,
+    sDom:[sLo - sPad*0.5, sHi + sPad],
+    vDom:[vLo - vPad, vHi + vPad],
+    trackDom:[sLo - span*0.03, sHi + span*0.03],
+    vAbsMax: Math.max(Math.abs(vMin), Math.abs(vMax), 0.5) };
+}
+
+function gaugeCfg(a){
+  var gMin = a.vMin < 0 ? -niceCeil(-a.vMin * 1.05) : 0;
+  var gMax = niceCeil(Math.max(a.vMax * 1.08, 1e-6));
+  if (gMax - gMin < 1e-9) gMax = gMin + 1;
+  return { min:gMin, max:gMax, step:niceStep(gMax - gMin, 6) };
+}
+
+function buildGauge(){
+  var g = gaugeCfg(ana);
+  var cx = 100, cy = 100, R = 80;
+  function thOf(v){ return (-120 + 240 * (v - g.min) / (g.max - g.min)) * Math.PI / 180; }
+  function pt(v, r){ var th = thOf(v); return [cx + r*Math.sin(th), cy - r*Math.cos(th)]; }
+  var dec = decOf(g.step);
+  var s = '<svg viewBox="0 0 200 150" aria-hidden="true">';
+  var a0 = pt(g.min, R), a1 = pt(g.max, R);
+  s += '<path d="M' + a0[0].toFixed(1) + ' ' + a0[1].toFixed(1) + ' A ' + R + ' ' + R + ' 0 1 1 ' + a1[0].toFixed(1) + ' ' + a1[1].toFixed(1) + '" fill="none" stroke="#2a3140" stroke-width="7" stroke-linecap="round"/>';
+  if (g.min < -1e-9){
+    var n0 = pt(g.min, R), z0 = pt(0, R);
+    var large = (thOf(0) - thOf(g.min)) > Math.PI ? 1 : 0;
+    s += '<path d="M' + n0[0].toFixed(1) + ' ' + n0[1].toFixed(1) + ' A ' + R + ' ' + R + ' 0 ' + large + ' 1 ' + z0[0].toFixed(1) + ' ' + z0[1].toFixed(1) + '" fill="none" stroke="#FC6255" stroke-width="7" stroke-linecap="round" opacity="0.9"/>';
+  }
+  var v0 = Math.ceil(g.min / g.step - 1e-9) * g.step;
+  var n = Math.round((g.max - v0) / g.step);
+  for (var i = 0; i <= n; i++){
+    var v = v0 + i * g.step;
+    var isZero = Math.abs(v) < g.step * 0.05;
+    var t1 = pt(v, R - 3), t2 = pt(v, R - 13), t3 = pt(v, R - 24);
+    s += '<line x1="' + t1[0].toFixed(1) + '" y1="' + t1[1].toFixed(1) + '" x2="' + t2[0].toFixed(1) + '" y2="' + t2[1].toFixed(1) + '" stroke="' + (isZero ? '#e8eaed' : '#8b94a3') + '" stroke-width="' + (isZero ? 2.5 : 1.5) + '"/>';
+    s += '<text x="' + t3[0].toFixed(1) + '" y="' + (t3[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="9" fill="' + (isZero ? '#e8eaed' : '#8b94a3') + '" font-family="system-ui">' + de(v, dec) + '</text>';
+  }
+  s += '<line id="needle" x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R + 16) + '" stroke="#FFD35A" stroke-width="3" stroke-linecap="round"/>';
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#12161d" stroke="#FFD35A" stroke-width="2.5"/></svg>';
+  el.gaugeBox.innerHTML = s;
+  gState = { min:g.min, max:g.max, cx:cx, cy:cy, R:R, needle: el.gaugeBox.querySelector('#needle') };
+}
+
+function updateGauge(){
+  var g = gState, v = st.fn.v(st.t);
+  var cl = Math.max(g.min, Math.min(g.max, v));
+  var th = (-120 + 240 * (cl - g.min) / (g.max - g.min)) * Math.PI / 180;
+  g.needle.setAttribute('x2', (g.cx + (g.R - 16) * Math.sin(th)).toFixed(1));
+  g.needle.setAttribute('y2', (g.cy - (g.R - 16) * Math.cos(th)).toFixed(1));
+  el.tachoVal.textContent = de(v);
+}
+
+function setupCanvas(c){
+  var dpr = window.devicePixelRatio || 1;
+  var w = c.clientWidth, h = c.clientHeight;
+  if (w < 40) return null;
+  var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+  if (c.width !== pw || c.height !== ph){ c.width = pw; c.height = ph; }
+  var ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx:ctx, w:w, h:h };
+}
+
+function dot(ctx, x, y, c){
+  ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7);
+  ctx.fillStyle = c; ctx.fill();
+  ctx.strokeStyle = '#0a0c10'; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+function drawGraph(c, kind){
+  var env = setupCanvas(c); if (!env) return;
+  var ctx = env.ctx, w = env.w, h = env.h;
+  var f = st.fn, a = ana;
+  var L = PAD.L, R = PAD.R, TP = PAD.T, B = PAD.B;
+  var dom = kind === 's' ? a.sDom : a.vDom;
+  var y0 = dom[0], y1 = dom[1];
+  function X(t){ return L + (t / f.T) * (w - L - R); }
+  function Y(v){ return h - B - (v - y0) / (y1 - y0) * (h - TP - B); }
+  ctx.clearRect(0, 0, w, h);
+  var xs = niceStep(f.T, 7), ys = niceStep(y1 - y0, 6);
+  var xd = decOf(xs), yd = decOf(ys);
+  ctx.font = '10px system-ui'; ctx.lineWidth = 1;
+  ctx.strokeStyle = C.grid; ctx.fillStyle = C.muted;
+  for (var i = 0; ; i++){
+    var tg = i * xs;
+    if (tg > f.T + xs * 0.01) break;
+    var gx = X(tg);
+    ctx.beginPath(); ctx.moveTo(gx, TP); ctx.lineTo(gx, h - B); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(de(tg, xd), gx, h - B + 14);
+  }
+  var gv0 = Math.ceil(y0 / ys - 1e-9) * ys;
+  for (var gv = gv0; gv <= y1 + ys * 0.01; gv += ys){
+    var gy = Y(gv);
+    ctx.beginPath(); ctx.moveTo(L, gy); ctx.lineTo(w - R, gy); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(de(gv, yd), L - 6, gy + 3);
+  }
+  ctx.strokeStyle = C.axis; ctx.lineWidth = 1.5;
+  if (y0 < 0 && y1 > 0){
+    var zy = Y(0);
+    ctx.beginPath(); ctx.moveTo(L, zy); ctx.lineTo(w - R, zy); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(L, TP); ctx.lineTo(L, h - B); ctx.stroke();
+  ctx.fillStyle = C.muted;
+  ctx.textAlign = 'right'; ctx.fillText('t in s', w - R, h - 4);
+  ctx.textAlign = 'left'; ctx.fillText(kind === 's' ? 's in m' : 'v in m/s', L, TP - 5);
+  var tx = X(st.t);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(tx, TP); ctx.lineTo(tx, h - B); ctx.stroke();
+  ctx.beginPath();
+  var vals = kind === 's' ? a.ss : a.vs;
+  for (var k = 0; k < a.ts.length; k++){
+    var px = X(a.ts[k]), py = Y(vals[k]);
+    if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = kind === 's' ? C.blue : C.yellow;
+  ctx.lineWidth = 2.5; ctx.stroke();
+  var tC = st.t, vC = f.v(tC), sC = f.s(tC);
+  if (kind === 's'){
+    ctx.save();
+    ctx.beginPath(); ctx.rect(L, TP, w - L - R, h - TP - B); ctx.clip();
+    var dt2 = f.T * 0.09;
+    ctx.beginPath();
+    ctx.moveTo(X(tC - dt2), Y(sC - vC * dt2));
+    ctx.lineTo(X(tC + dt2), Y(sC + vC * dt2));
+    ctx.strokeStyle = C.yellow; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+    dot(ctx, X(tC), Y(sC), C.blue);
+    ctx.fillStyle = C.yellow; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+    var lx = Math.max(L + 4, Math.min(X(tC) + 10, w - R - 175));
+    var ly = Math.max(Y(sC) - 12, TP + 12);
+    ctx.fillText('Steigung = v(t) = ' + de(vC), lx, ly);
+  } else {
+    var NP = 240, seg = [], segSign = null;
+    function flush(){
+      if (seg.length > 1){
+        ctx.beginPath();
+        ctx.moveTo(X(seg[0].t), Y(0));
+        for (var q = 0; q < seg.length; q++) ctx.lineTo(X(seg[q].t), Y(seg[q].v));
+        ctx.lineTo(X(seg[seg.length - 1].t), Y(0));
+        ctx.closePath();
+        ctx.fillStyle = segSign >= 0 ? 'rgba(88,196,221,0.25)' : 'rgba(252,98,85,0.30)';
+        ctx.fill();
+      }
+      seg = [];
+    }
+    for (var m = 0; m <= NP; m++){
+      var tt = st.t * m / NP, vv = f.v(tt);
+      var sg = vv >= 0 ? 1 : -1;
+      if (segSign === null){ segSign = sg; seg.push({t:tt, v:vv}); }
+      else if (sg === segSign){ seg.push({t:tt, v:vv}); }
+      else {
+        var p = seg[seg.length - 1];
+        var tStar = p.t + (tt - p.t) * (0 - p.v) / (vv - p.v);
+        seg.push({t:tStar, v:0});
+        flush();
+        segSign = sg; seg.push({t:tStar, v:0}, {t:tt, v:vv});
+      }
+    }
+    flush();
+    dot(ctx, X(tC), Y(vC), C.yellow);
+    ctx.fillStyle = C.blue; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+    var axp = Math.min(Math.max(X(st.t * 0.5) - 70, L + 4), w - R - 175);
+    var ayp = sC >= 0 ? Math.max(Y(0) - 8, TP + 12) : Math.min(Y(0) + 16, h - B - 6);
+    ctx.fillText('Fläche = s(t) = ' + de(sC) + ' m', axp, ayp);
+  }
+}
+
+function buildTicks(){
+  var lo = ana.trackDom[0], hi = ana.trackDom[1];
+  var step = niceStep(hi - lo, 10);
+  var dec = decOf(step);
+  el.ticks.innerHTML = '';
+  tickEls = [];
+  var v0 = Math.ceil(lo / step - 1e-9) * step;
+  var n = Math.floor((hi - v0) / step + 1e-9);
+  for (var i = 0; i <= n; i++){
+    var v = v0 + i * step;
+    var isZero = Math.abs(v) < step * 0.05;
+    var d = document.createElement('div');
+    d.className = 'tick' + (isZero ? ' zero' : '');
+    d.innerHTML = '<span>' + de(v, dec) + '</span>';
+    el.ticks.appendChild(d);
+    tickEls.push({ val:v, el:d });
+  }
+}
+
+function trackX(val){
+  var W = el.track.clientWidth;
+  var lo = ana.trackDom[0], hi = ana.trackDom[1];
+  return W * 0.12 + (val - lo) / (hi - lo) * W * 0.76;
+}
+
+function positionTicks(){
+  if (!el.track.clientWidth) return;
+  for (var i = 0; i < tickEls.length; i++) tickEls[i].el.style.left = trackX(tickEls[i].val) + 'px';
+  el.startflag.style.left = trackX(0) + 'px';
+}
+
+function updateTaco(){
+  if (!el.track.clientWidth) return;
+  var f = st.fn, a = ana;
+  var s = f.s(st.t), v = f.v(st.t);
+  el.tacoWrap.style.left = (trackX(s) - 38) + 'px';
+  var dir = v >= 0 ? 1 : -1;
+  var sp = Math.min(1, Math.abs(v) / a.vAbsMax);
+  var rot = sp > 0.02 ? Math.sin(st.wob) * (1.5 + 4 * sp) : 0;
+  el.tacoSvg.style.transform = 'scaleX(' + dir + ') rotate(' + rot.toFixed(2) + 'deg)';
+  var op = Math.max(0, Math.min(1, (sp - 0.22) / 0.6)) * 0.85;
+  el.speedlines.style.opacity = op.toFixed(2);
+  el.speedlines.classList.toggle('rev', dir < 0);
+}
+
+function updatePlayBtn(){
+  if (st.playing) el.playBtn.innerHTML = '&#9208; Pause';
+  else if (st.t >= st.fn.T - 1e-9) el.playBtn.innerHTML = '&#9654; Neu starten';
+  else el.playBtn.innerHTML = '&#9654; Start';
+}
+
+function togglePlay(){
+  if (!st.playing && st.t >= st.fn.T - 1e-9){ st.t = 0; st.finished = false; }
+  st.playing = !st.playing;
+  updatePlayBtn();
+}
+
+function render(){
+  el.wegVal.textContent = de(st.fn.s(st.t));
+  el.tVal.textContent = de(st.t, 1) + ' s';
+  el.done.style.display = st.finished ? '' : 'none';
+  if (!sliderActive) el.slider.value = st.t;
+  updateGauge();
+  updateTaco();
+  positionTicks();
+  drawGraph(el.sGraph, 's');
+  drawGraph(el.vGraph, 'v');
+}
+
+function setFn(id){
+  st.fn = FUNKTIONEN.filter(function(f){ return f.id === id; })[0];
+  ana = analyse(st.fn);
+  st.t = 0; st.finished = false; st.wob = 0;
+  el.slider.max = st.fn.T;
+  el.sFormula.innerHTML = st.fn.sHtml;
+  el.vFormula.innerHTML = st.fn.vHtml;
+  el.caption.textContent = st.fn.text;
+  var chips = el.fns.querySelectorAll('.chip');
+  for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', chips[i].getAttribute('data-id') === id);
+  buildGauge();
+  buildTicks();
+  updatePlayBtn();
+  st.dirty = true;
+}
+
+function buildChips(){
+  var groups = [];
+  for (var i = 0; i < FUNKTIONEN.length; i++){
+    if (groups.indexOf(FUNKTIONEN[i].gruppe) === -1) groups.push(FUNKTIONEN[i].gruppe);
+  }
+  var html = '';
+  for (var g = 0; g < groups.length; g++){
+    html += '<div class="fn-group"><div class="fn-label">' + groups[g] + '</div><div class="chips">';
+    for (var k = 0; k < FUNKTIONEN.length; k++){
+      if (FUNKTIONEN[k].gruppe !== groups[g]) continue;
+      html += '<button class="chip" data-id="' + FUNKTIONEN[k].id + '">' + FUNKTIONEN[k].chip + '</button>';
+    }
+    html += '</div></div>';
+  }
+  el.fns.innerHTML = html;
+  var chips = el.fns.querySelectorAll('.chip');
+  for (var c = 0; c < chips.length; c++){
+    (function(btn){
+      btn.addEventListener('click', function(){ setFn(btn.getAttribute('data-id')); });
+    })(chips[c]);
+  }
+}
+
+el.playBtn.addEventListener('click', togglePlay);
+el.resetBtn.addEventListener('click', function(){
+  st.t = 0; st.playing = false; st.finished = false; st.wob = 0;
+  updatePlayBtn(); st.dirty = true;
+});
+el.slider.addEventListener('pointerdown', function(){ sliderActive = true; });
+window.addEventListener('pointerup', function(){ sliderActive = false; });
+el.slider.addEventListener('input', function(e){
+  st.t = parseFloat(e.target.value);
+  st.finished = st.t >= st.fn.T - 1e-9;
+  st.dirty = true; updatePlayBtn();
+});
+var sbtns = el.speedGrp.querySelectorAll('button');
+for (var sb = 0; sb < sbtns.length; sb++){
+  (function(btn){
+    btn.addEventListener('click', function(){
+      st.speed = parseFloat(btn.getAttribute('data-s'));
+      for (var j = 0; j < sbtns.length; j++) sbtns[j].classList.toggle('active', sbtns[j] === btn);
+    });
+  })(sbtns[sb]);
+}
+
+function scrub(c){
+  var act = false;
+  function toT(e){
+    var r = c.getBoundingClientRect();
+    var frac = (e.clientX - r.left - PAD.L) / (r.width - PAD.L - PAD.R);
+    st.t = Math.max(0, Math.min(1, frac)) * st.fn.T;
+    st.finished = st.t >= st.fn.T - 1e-9;
+    st.dirty = true; updatePlayBtn();
+  }
+  c.addEventListener('pointerdown', function(e){ act = true; c.setPointerCapture(e.pointerId); toT(e); });
+  c.addEventListener('pointermove', function(e){ if (act) toT(e); });
+  c.addEventListener('pointerup', function(){ act = false; });
+  c.addEventListener('pointercancel', function(){ act = false; });
+}
+scrub(el.sGraph); scrub(el.vGraph);
+
+document.addEventListener('keydown', function(e){
+  if (e.code === 'Space' && e.target === document.body){ e.preventDefault(); togglePlay(); }
+});
+window.addEventListener('resize', function(){ st.dirty = true; });
+
+buildChips();
+setFn('p0');
+
+var last = null;
+function frame(ts){
+  if (last === null) last = ts;
+  var dt = Math.min(0.05, (ts - last) / 1000);
+  last = ts;
+  if (st.playing){
+    st.t += dt * st.speed;
+    var sp = Math.min(1, Math.abs(st.fn.v(Math.min(st.t, st.fn.T))) / ana.vAbsMax);
+    st.wob += dt * (2 + 16 * sp);
+    if (st.t >= st.fn.T){
+      st.t = st.fn.T; st.playing = false; st.finished = true; updatePlayBtn();
+    }
+    st.dirty = true;
+  }
+  if (st.dirty){ render(); st.dirty = false; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
