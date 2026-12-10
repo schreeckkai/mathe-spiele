@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Graphen-Raten V2</title>
+<style>
+:root{--bg:#0a0c10;--panel:#12161d;--panel2:#0e1218;--line:#1e2630;--txt:#e8edf2;--teal:#5CD0B3;--gruen:#83C167;--gelb:#FFD35A;--rot:#FC6255;--blau:#58C4DD;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;touch-action:manipulation;}
+#marke{position:fixed;top:6px;right:10px;font-family:"Creepster",cursive;color:#644533;font-size:13px;opacity:.8;pointer-events:none;}
+header{width:100%;max-width:980px;padding:14px 14px 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
+h1{font-size:20px;margin:0;color:var(--teal);letter-spacing:.5px;}
+#scoreboard{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;}
+.chip.aktiv{border-color:var(--teal);color:var(--teal);font-weight:700;}
+#hinweis{width:100%;max-width:980px;margin:6px 14px;padding:10px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;font-size:15px;}
+#hinweis b{color:var(--gelb);}
+#hinweis ol{margin:4px 0 0 18px;padding:0;}
+#grid{width:100%;max-width:980px;padding:6px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+@media(max-width:640px){#grid{grid-template-columns:repeat(3,1fr);}}
+.zelle{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:4px;cursor:pointer;position:relative;user-select:none;}
+.zelle canvas{width:100%;height:86px;display:block;border-radius:6px;background:#0a0c10;}
+.zelle .nr{position:absolute;top:6px;left:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;font-size:12px;pad
+ding:1px 7px;color:var(--blau);}
+.zelle.abgewaehlt{opacity:.28;}
+.zelle.abgewaehlt::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--rot);font-weight:700;}
+.zelle.richtig{border-color:var(--gruen);}
+.zelle.ratemodus{border-color:var(--gelb);animation:puls 1s infinite;}
+@keyframes puls{50%{box-shadow:0 0 0 4px rgba(255,211,90,.25);}}
+#steuerung{width:100%;max-width:980px;padding:10px 14px 24px;display:flex;gap:8px;flex-wrap:wrap;}
+button{background:var(--teal);color:#06251d;border:none;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;}
+button:disabled{opacity:.35;cursor:default;}
+button.neben{background:var(--panel);color:var(--txt);border:1px solid var(--line);font-weight:600;}
+button.warn{background:var(--gelb);color:#3a2c00;}
+#overlay{position:fixed;inset:0;background:rgba(5,7,10,.82);display:none;align-items:center;justify-content:center;z-index:10;padding:20px;}
+#overlay.offen{display:flex;}
+#overlay .karte{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:520px;width:100%;padding:22px;text-align:center;}
+#overlay h2{margin:0 0 10px;color:var(--teal);font-size:20px;}
+#overlay p{font-size:15px;line-height:1.5;}
+#setup{width:100%;max-width:560px;padding:30px 18px;display:flex;flex-direction:column;gap:14px;}
+#setup h1{font-size:26px;text-align:center;}
+.karte{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;}
+.karte h3{margin:0 0 8px;font-size:15px;color:var(--blau);}
+.modus{display:flex;gap:8px;flex-wrap:wrap;}
+.modus button{flex:1;min-width:120px;background:var(--panel2);color:var(--txt);border:2px solid var(--line);font-weight:600;}
+.modus button.gew{background:var(--teal);color:#06251d;border-color:var(--teal);}
+#namen input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:10px;margin-top:6px;font-size:15px;}
+#startBtn{width:1
+00%;padding:14px;font-size:17px;}
+#info{font-size:13px;color:#9aa7b4;text-align:center;line-height:1.5;}
+#bauen{width:100%;max-width:980px;padding:0 14px 24px;display:none;flex-direction:column;gap:10px;}
+#beschreibung{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.6;min-height:60px;}
+#beschreibung b{color:var(--gelb);}
+#termRow{display:flex;gap:8px;flex-wrap:wrap;}
+#term{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:12px;font-size:17px;font-family:ui-monospace,monospace;}
+#vorschau{width:100%;height:220px;background:#0a0c10;border:1px solid var(--line);border-radius:10px;}
+#feedback{font-size:15px;min-height:22px;font-weight:700;}
+.zurueck{position:fixed;top:6px;left:10px;background:var(--panel);color:var(--txt);border:1px solid var(--line);padding:6px 12px;font-size:13px;border-radius:8px;font-weight:600;}
+</style>
+</head>
+<body>
+<div id="marke">mathe-oh</div>
+<button class="zurueck" id="zurBtn" style="display:none" onclick="zurueck()">← Setup</button>
+
+<div id="setup">
+  <h1>Graphen-Raten</h1>
+  <div class="karte"><h3>Modus</h3><div class="modus">
+    <button id="mRaten" class="gew" onclick="modusWaehlen(0)">🕵️ Raten (Hinweise, abwählen)</button>
+    <button id="mBauen" onclick="modusWaehlen(1)">🔧 Bauen (Term aufschreiben)</button>
+  </div></div>
+  <div class="karte"><h3>Spieler (1–3, abwechselnd am iPad)</h3><div class="modus">
+    <button onclick="spielerWaehlen(1)" id="s1">1</button><button onclick="spielerWaehlen(2)" id="s2" class="gew">2</button><button onclick="spielerWaehlen(3)" id="s3">3</button>
+  </div><div id="namen"></div></div>
+  <button id="startBtn" onclick="starten()">Spiel starten ▶</button>
+  <div id="info">Raten: Ein Graph ist heimlich das Ziel. Die Graphen verlassen das sichtbare Koordinatensystem (Ausschnitt, außen verlaufen sie parallel zu einer Achse). Deckt Hinweis für Hinweis auf (Fachsprache der Oberstufe!) und wählt falsche Graphen ab. Punkte = max(1, 6 − Zahl der Hinweise).<br>Bauen: Der Ziel-Graph wird in Fachsprache beschrieben (Verschiebung, Streckung, Asymptote …). Schreibt den passenden Funktionsterm auf (z. B. <i>x^2-4</i>, <i>3*(x+1)^2-2</i>, <i>sin(2*x)</i>, <i>ln(x)</i>). Live-Vorschau zeigt euren Graphen im Koordinatensystem.</div>
+</div>
+
+<div id="spiel" style="display:none;width:100%;flex-direction:column;align-items:center;">
+<header>
+  <h1 id="titel">🕵️ Graphen-Raten</h1>
+  <div id="scoreboard"></div>
+</header>
+<div id="hinweis"><b>Hinweise:</b> <span id="hinweisText">noch keine – Button drücken!</span><ol id="hinweisListe"></ol></div>
+<div id="grid"></div>
+<div id="steuerung">
+  <button id="btnHinweis" onclick="hinweis()">💡 Hinweis</button>
+  <button id="btnRaten" class="warn" onclick="ratenArmen()">🎯 Ziel raten</button>
+  <button id="btnNeu" class="neben" onclick="naechsteRunde()">🔄 Neue Runde</button>
+</div>
+<div id="bauen">
+  <div id="beschreibung"></div>
+  <div id="termRow"><input id="term" placeholder="Funktionsterm, z. B. x^2-4" autocomplete="off" oninput="vorschau()"><button onclick="pruefen()">✔ Prüfen</button></div>
+  <canvas id="vorschau" width="900" height="220"></canvas>
+  <div id="feedback"></div>
+  <button class="neben" onclick="naechsteRunde()">🔄 Neue Runde</button>
+</div>
+</div>
+
+<div id="overlay"><div class="karte"><h2 id="ovTitel"></h2><p id="ovText"></p><button id="ovBtn" onclick="overlaySchliessen()">Weiter ▶</button></div></div>
+
+<script>
+"use strict";
+var FUNCS=[
+ {term:"x^2",f:function(x){return x*x;},desc:"Normalparabel: f(x) = x^2, Scheitel im Ursprung.",hints:["Ganzrationale Funktion 2. Grades","Achsensymmetrie zur y-Achse","Scheitelpunkt (0|0) – doppelte Nullstelle bei x = 0","Öffnet nach oben: fallend für x < 0, steigend für x > 0","Globalverlauf: f(x) strebt für x → ±∞ gegen +∞"]},
+ {term:"(x-2)^2",f:function(x){return (x-2)*(x-2);},desc:"Normalparabel, um 2 nach rechts verschoben: f(x) = (x-2)^2.",hints:["Ganzrationale Funktion 2. Grades","Verschiebung in x-Richtung um +2","Achsensymmetrie zur Geraden x = 2","Scheitelpunkt (2|0) – doppelte Nullstelle bei x = 2","Öffnet nach oben"]},
+ {term:"-x^2+4",f:function(x){return -x*x+4;},desc:"Nach unten geöffnete Parabel mit Scheitel (0|4) und Nullstellen bei x = ±2.",hints:["Ganzrationale Funktion 2. Grades, Leitkoeffizient negativ","Öffnet nach unten","Zwei einfache Nullstellen bei x = -2 und x = 2","Hochpunkt (Scheitel) bei (0|4)","Achsensymmetrie zur y-Achse"]},
+ {term:"(x-3)(x+1)",f:function(x){return (x-3)*(x+1);},desc:"Parabel in faktorisierter Form mit den Nullstellen x = 3 und x = -1.",hints:["Ganzrationale Funktion 2. Grades (Produktform)","Einfache Nullstellen bei x = -1 und x = 3","Öffnet nach oben (Leitkoeffizient +1)","Tiefpunkt (Scheitel) bei (1|-4)","y-Achsenabschnitt bei y = -3"]},
+ {term:"3*(x+1)^2-2",f:function(x){return 3*(x+1)*(x+1)-2;},desc:"Um den Faktor 3 in y-Richtung gestreckte, um 1 nach links und 2 nach unten verschobene Parabel.",hints:["Ganzrationale Funktion 2. Grades","Streckung in y-Richtung um den Faktor 3","Verschiebung um 1 nach links und 2 nach unten","Scheitelpunkt (-1|-2)","Zwei einfache Nullstellen bei ca. x = -1,8 und x = -0,2"]},
+ {term:"x^3-3x",f:function(x){return x*x*x-3*x;},desc:"Ganzrationale Funktion 3. Grades mit Wendepunkt im Ursprung.",hints:["Ganzrationale Funktion 3. Grades","Punktsymmetrie zum Ursprung","Drei Nullstellen: ca. -1,7 / 0 / 1,7","Hochpunkt bei x = -1, Tiefpunkt bei x = 1","Wendepunkt im Ursprung (0|0)"]},
+ {term:"(x-2)(x+1)(x+3)",f:function(x){return (x-2)*(x+1)*(x+3);},desc:"Polynom 3. Grades mit den Nullstellen x = -3, -1 und 2.",hints:["Ganzrationale Funktion 3. Grades","Drei einfache Nullstellen bei x = -3, -1, 2","Leitkoeffizient positiv","Zwei Extremstellen (Hoch- und Tiefpunkt)","Keine Symmetrie"]},
+ {term:"exp(x)",f:function(x){return Math.exp(x);},desc:"Natürliche Exponentialfunktion f(x) = e^x.",hints:["Exponentialfunktion zur Basis e","Keine Nullstelle, verläuft durch (0|1)","Streng monoton steigend","Waagerechte Asymptote y = 0 für x → -∞","Globalverlauf: f(x) → +∞ für x → +∞"]},
+ {term:"exp(-x)",f:function(x){return Math.exp(-x);},desc:"Exponentialfunktion f(x) = e^(-x) (exponentieller Zerfall).",hints:["Exponentialfunktion zur Basis e","Keine Nullstelle, verläuft durch (0|1)","Streng monoton fallend","Waagerechte Asymptote y = 0 für x → +∞","Globalverlauf: f(x) → +∞ für x → -∞"]},
+ {term:"exp(0.5*x)",f:function(x){return Math.exp(0.5*x);},desc:"Gedämpftes exponentielles Wachstum f(x) = e^(0,5x).",hints:["Exponentialfunktion zur Basis e","Wachstumsfaktor 0,5 im Exponenten","Durch (0|1), keine Nullstelle","Streng monoton steigend","Waagerechte Asymptote y = 0 für x → -∞"]},
+ {term:"ln(x)",f:function(x){return Math.log(x);},desc:"Natürlicher Logarithmus f(x) = ln(x) – Umkehrfunktion von e^x.",hints:["Logarithmusfunktion","Definitionsbereich D = ]0; +∞[","Nullstelle bei x = 1, verläuft durch (1|0)","Streng monoton steigend, aber zunehmend langsamer","Senkrechte Asymptote x = 0 für x → 0+"]},
+ {term:"sin(x)",f:function(x){return Math.sin(x);},desc:"Sinusfunktion f(x) = sin(x).",hints:["Trigonometrische Funktion","Periode 2π","Nullstellen bei allen Vielfachen von π","Amplitude 1, Wertebereich [-1; 1]","Punktsymmetrie zum Ursprung"]},
+ {term:"2*sin(x)",f:function(x){return 2*Math.sin(x);},desc:"Sinusfunktion mit Amplitude 2: f(x) = 2·sin(x).",hints:["Trigonometrische Funktion","Amplitude 2, Wertebereich [-2; 2]","Periode 2π","Nullstellen bei Vielfachen von π","Punktsymmetrie zum Ursprung"]},
+ {term:"sin(2*x)",f:function(x){return Math.sin(2*x);},desc:"Sinusfunktion mit Frequenz 2: Periode π.",hints:["Trigonometrische Funktion","Frequenz 2 → Periode π (statt 2π)","Amplitude 1, Wertebereich [-1; 1]","Nullstellen bei Vielfachen von π/2","Punktsymmetrie zum Ursprung"]},
+ {term:"cos(x-1)",f:function(x){return Math.cos(x-1);},desc:"Kosinusfunktion, um 1 nach rechts verschoben: f(x) = cos(x-1).",hints:["Trigonometrische Funktion (Kosinus)","Phasenverschiebung um +1 in x-Richtung","Periode 2π, Amplitude 1","Maximum bei x = 1 (denn cos(0) = 1)","y-Achsenabschnitt bei y = cos(-1) ≈ 0,54"]},
+ {term:"|x|",f:function(x){return Math.abs(x);},desc:"Betragsfunktion f(x) = |x| mit Knickstelle im Ursprung.",hints:["Betragsfunktion","Nullstelle bei x = 0 (Knickstelle, nicht differenzierbar)","V-förmiger Graph","Steigung -1 für x < 0, +1 für x > 0","Achsensymmetrie zur y-Achse"]},
+ {term:"|x-2|",f:function(x){return Math.abs(x-2);},desc:"Betragsfunktion, um 2 nach rechts verschoben: f(x) = |x-2|.",hints:["Betragsfunktion mit Verschiebung um +2 in x-Richtung","Knickstelle (Nullstelle) bei x = 2","V-förmig, Steigung -1 links, +1 rechts von x = 2","Achsensymmetrie zur Geraden x = 2","y-Achsenabschnitt bei y = 2"]},
+ {term:"1/x",f:function(x){return 1/x;},desc:"Gebrochen-rationale Funktion f(x) = 1/x mit Polstelle bei x = 0.",hints:["Gebrochenrationale Funktion","Keine Nullstelle","Polstelle bei x = 0 mit Vorzeichenwechsel (senkrechte Asymptote)","Waagerechte Asymptote y = 0","Zwei Äste im 1. und 3. Quadranten"]},
+ {term:"1/(x-1)",f:function(x){return 1/(x-1);},desc:"Gebrochen-rationale Funktion mit Polstelle bei x = 1: f(x) = 1/(x-1).",hints:["Gebrochenrationale Funktion","Polstelle bei x = 1 mit Vorzeichenwechsel","Waagerechte Asymptote y = 0 (x-Achse)","Keine Nullstelle","Ast rechts von x = 1 oberhalb, links unterhalb der x-Achse"]},
+ {term:"sqrt(x)",f:function(x){return Math.sqrt(x);},desc:"Wurzelfunktion f(x) = √x.",hints:["Wurzelfunktion","Definitionsbereich D = [0; +∞[","Nullstelle bei x = 0, verläuft durch (0|0) und (1|1)","Streng monoton steigend","Rechtsgekrümmt, steigt immer langsamer"]}
+];
+var modus=0, spielerZahl=2, spieler=[], punkte=[], aktiv=0, runde=0, ziel
+=-1, abgewaehlt={}, hinweise=0, ratenModus=false;
+
+function modusWaehlen(m){modus=m;document.getElementById("mRaten").className=(m===0?"gew":"");document.getElementById("mBauen").className=(m===1?"gew":"");}
+function spielerWaehlen(n){spielerZahl=n;for(var i=1;i<=3;i++){document.getElementById("s"+i).className=(i===n?"gew":"");}namenFelder();}
+function namenFelder(){var d=document.getElementById("namen");d.innerHTML="";for(var i=0;i<spielerZahl;i++){var v=i===0?"Spieler 1":(i===1?"Spieler 2":"Spieler 3");d.innerHTML+="<input id=\"name"+i+"\" placeholder=\""+v+"\" value=\""+v+"\">";}}
+namenFelder();
+
+function starten(){
+ spieler=[];for(var i=0;i<spielerZahl;i++){spieler.push(document.getElementById("name"+i).value||("Spieler "+(i+1)));}
+ punkte=spieler.map(function(){return 0;});aktiv=0;runde=0;
+ document.getElementById("setup").style.display="none";
+ var sp=document.getElementById("spiel");sp.style.display="flex";
+ document.getElementById("zurBtn").style.display="block";
+ document.getElementById("bauen").style.display=(modus===1?"flex":"none");
+ document.getElementById("grid").style.display=(modus===0?"grid":"none");
+ document.getElementById("hinweis").style.display=(modus===0?"block":"none");
+ document.getElementById("steuerung").style.display=(modus===0?"flex":"none");
+ document.getElementById("titel").textContent=(modus===0?"🕵️ Graphen-Raten":"🔧 Graphen-Bauen");
+ naechsteRunde();
+}
+function zurueck(){location.reload();}
+
+function naechsteRunde(){
+ var neu;do{neu=Math.floor(Math.random()*FUNCS.length);}while(neu===ziel&&FUNCS.length>1);
+ ziel=neu;abgewaehlt={};hinweise=0;ratenModus=false;
+ document.getElementById("btnRaten").disabled=false;
+ document.getElementById("btnRaten").textContent="🎯 Ziel raten";
+ runde++;aktiv=(runde-1)%spieler.length;
+ if(modus===0){gridBauen();hinweisListeZeichnen();document.getElementById("btnHinweis").disabled=false;}
+ else{caseBauen();}
+ scoreboard();overlaySchliessen();
+}
+
+function gridBauen(){
+ var g=document.getElementById("grid")
+;g.innerHTML="";
+ for(var i=0;i<FUNCS.length;i++){(function(i){
+   var z=document.createElement("div");z.className="zelle";z.id="z"+i;
+   var nr=document.createElement("span");nr.className="nr";nr.textContent="Nr. "+(i+1);
+   var cv=document.createElement("canvas");cv.width=280;cv.height=172;
+   z.appendChild(nr);z.appendChild(cv);z.onclick=function(){zelleKlick(i);};
+   g.appendChild(z);kurveZeichnen(cv,FUNCS[i].f);
+ })(i);}
+}
+function zelleKlick(i){
+ if(modus!==0)return;
+ if(ratenModus){
+   var t=ziel;
+   overlay("Tipp: Nr. "+(i+1),"Ist das dein Tipp als Zielfunktion?",function(){
+     ratenModus=false;document.getElementById("btnRaten").textContent="🎯 Ziel raten";
+     if(i===t){
+       var p=Math.max(1,6-hinweise);punkte[aktiv]+=p;
+       overlay("✅ Richtig!",spieler[aktiv]+" bekommt "+p+" Punkte (Hinweise: "+hinweise+"). Ziel war f(x) = "+FUNCS[t].term+".",function(){naechsteRunde();});
+     }else{
+       document.getElementById("z"+i).className="zelle abgewaehlt";
+       document.getElementById("z"+t).className="zelle richtig";
+       overlay("❌ Falsch","Nr. "+(i+1)+" war es nicht. Richtig war Nr. "+(t+1)+": f(x) = "+FUNCS[t].term+". Keine Punkte diese Runde.",function(){naechsteRunde();});
+     }
+   });
+   return;
+ }
+ abgewaehlt[i]=!abgewaehlt[i];
+ var z=document.getElementById("z"+i);
+ z.className="zelle"+(abgewaehlt[i]?" abgewaehlt":"");
+}
+function ratenArmen(){
+ ratenModus=true;
+ document.getElementById("btnRaten").textContent="👆 Jetzt Ziel antippen!";
+ var g=document.getElementById("grid").children;
+ for(var i=0;i<g.length;i++){if(!abgewaehlt[i]){g[i].className="zelle ratemodus";}}
+}
+function hinweis(){
+ if(hinweise>=FUNCS[ziel].hints.length)return;
+ hinweise++;hinweisListeZeichnen();
+ if(hinweise>=FUNCS[ziel].hints.length){document.getElementById("btnHinweis").disabled=true;}
+}
+function hinweisListeZeichnen(){
+ var l=document.getElementById("hinweisListe");l.innerHTML="";
+ for(var i=0;i<hinweise;i++){var li=document.createElement("li");li.textContent=FUN
+CS[ziel].hints[i];l.appendChild(li);}
+ document.getElementById("hinweisText").textContent=(hinweise===0?"noch keine – Button drücken!":(hinweise+" von "+FUNCS[ziel].hints.length+" Hinweisen aufgedeckt"));
+}
+
+function zeichneRahmen(c,W,H,mL,mR,mT,mB,wx,wy,mitLabels){
+ var fx0=mL,fx1=W-mR,fy0=mT,fy1=H-mB;
+ function X(x){return fx0+(x-wx[0])/(wx[1]-wx[0])*(fx1-fx0);}
+ function Y(y){return fy1-(y-wy[0])/(wy[1]-wy[0])*(fy1-fy0);}
+ c.clearRect(0,0,W,H);
+ c.strokeStyle="#151c26";c.lineWidth=1;c.beginPath();
+ for(var gx=Math.ceil(wx[0]);gx<=wx[1];gx++){if(gx===0)continue;c.moveTo(X(gx),fy0);c.lineTo(X(gx),fy1);}
+ for(var gy=Math.ceil(wy[0]);gy<=wy[1];gy++){if(gy===0)continue;c.moveTo(fx0,Y(gy));c.lineTo(fx1,Y(gy));}
+ c.stroke();
+ c.strokeStyle="#3d4a5c";c.lineWidth=1.5;c.beginPath();
+ c.moveTo(fx0,Y(0));c.lineTo(fx1,Y(0));c.moveTo(X(0),fy0);c.lineTo(X(0),fy1);c.stroke();
+ c.fillStyle="#3d4a5c";c.beginPath();
+ c.moveTo(fx1,Y(0));c.lineTo(fx1-6,Y(0)-4);c.lineTo(fx1-6,Y(0)+4);c.closePath();c.fill();
+ c.beginPath();c.moveTo(X(0),fy0);c.lineTo(X(0)-4,fy0+6);c.lineTo(X(0)+4,fy0+6);c.closePath();c.fill();
+ if(mitLabels){
+  c.fillStyle="#6b7c90";c.font="11px system-ui";c.textAlign="center";c.textBaseline="alphabetic";
+  c.fillText("x",fx1-5,Y(0)-6);c.textAlign="left";c.fillText("y",X(0)+5,fy0+12);
+  c.textAlign="center";
+  for(var t=Math.ceil(wx[0]);t<=wx[1];t++){if(t===0)continue;c.fillText(String(t),X(t),Math.min(fy1+13,H-3));}
+  c.textAlign="right";
+  for(var t2=Math.ceil(wy[0]);t2<=wy[1];t2++){if(t2===0)continue;c.fillText(String(t2),X(0)-4,Y(t2)+4);}
+ }
+ return {X:X,Y:Y};
+}
+function zeichneGraph(c,fn,X,Y,wx,ueber){
+ var xa=wx[0]-ueber,xb=wx[1]+ueber;
+ c.strokeStyle="#5CD0B3";c.lineWidth=2.5;c.beginPath();
+ var started=false;
+ for(var x=xa;x<=xb;x+=0.02){
+  var y=fn(x);
+  if(!isFinite(y)||Math.abs(y)>60){started=false;continue;}
+  var px=X(x),py=Y(y);
+  if(!started){c.moveTo(px,py);started=true;}else{c.lineTo(px,py);}
+ }
+ c.stroke();
+}
+function kurveZeichnen(cv,fn){
+ var c=cv.getContext("2d"),W=cv.width,H=cv.height;
+ var wx=[-3,3],wy=[-3,3];
+ var r=zeichneRahmen(c,W,H,26,14,14,22,wx,wy,false);
+ zeichneGraph(c,fn,r.X,r.Y,wx,1.8);
+}
+
+function caseBauen(){
+ var d=FUNCS[ziel];
+ document.getElementById("beschreibung").innerHTML="<b>Beschreibung des Ziel-Graphen (Fachsprache):</b><br>"+d.desc+"<br><i>Schreibt den passenden Funktionsterm. (Ziel ist einer der "+FUNCS.length+" Graphen.)</i>";
+ document.getElementById("term").value="";
+ document.getElementById("feedback").textContent="";
+ vorschau();
+}
+function normalize(s){
+ s=s.toLowerCase().replace(/\s+/g,"");
+ s=s.replace(/\|([^|]+)\|/g,"Math.abs($1)");
+ s=s.replace(/e\^/g,"EXP_");
+ s=s.replace(/\^/g,"**");
+ s=s.replace(/EXP_\(/g,"Math.exp(");
+ s=s.replace(/(\d)([a-z])/g,"$1*$2");
+ s=s.replace(/(\d)(x)/g,"$1*$2");
+ s=s.replace(/(\d)(\()/g,"$1*$2");
+ s=s.replace(/(\))(\()/g,"$1*$2");
+ s=s.replace(/(\))(x)/g,"$1*$2");
+ s=s.replace(/(x)(\()/g,"$1*$2");
+ s=s.replace(/pi/g,"Math.PI");
+ return s;
+}
+function parseTerm(s){
+ try{var f=new Function("x","with(Math){return ("+normalize(s)+");}");f(1);return f;}
+ catch(e){return null;}
+}
+function vorschau(){
+ var cv=document.getElementById("vorschau");
+ var W=cv.width,H=cv.height;
+ var f=parseTerm(document.getElementById("term").value);
+ var c=cv.getContext("2d");
+ var wx=[-5,5],wy=[-4,4];
+ var r=zeichneRahmen(c,W,H,34,18,16,26,wx,wy,true);
+ if(f){zeichneGraph(c,f,r.X,r.Y,wx,2.5);}
+}
+
+function pruefen(){
+ var f=parseTerm(document.getElementById("term").value);
+ var fb=document.getElementById("feedback");
+ if(!f){fb.textContent="⚠ Term nicht verstanden. Beispiele: x^2-4, (x-2)^2, sin(x), exp(x), ln(x), sqrt(x)";fb.style.color="#FFD35A";return;}
+ var ok=true,verglichen=0;
+ for(var k=0;k<=80;k++){
+  var x=-6+12*k/80,y2v=FUNCS[ziel].f(x);
+  if(!isFinite(y2v)||Math.abs(y2v)>60)continue;
+  verglichen++;
+  var y1v=f(x);
+  if(!isFinite(y1v)||Math.abs(y1v-y2v)>0.2){ok=false;break;}
+ }
+ if(verglichen<10)ok=false;
+ if(ok){
+  var p=Math.max(1,6-hinweise);punkte[aktiv]+=p;
+  fb.textContent="✅ Richtig! "+spieler[aktiv]+" +"+p+" Punkte. (Ziel-Term: "+FUNCS[ziel].term+")";fb.style.color="#83C167";
+  overlay("✅ Richtig!",spieler[aktiv]+" hat den passenden Term gebaut und bekommt "+p+" Punkte.",function(){naechsteRunde();});
+ }else{
+  fb.textContent="❌ Noch nicht passend. Vergleicht euren Graphen mit der Beschreibung!";fb.style.color="#FC6255";
+ }
+}
+
+function scoreboard(){
+ var s=document.getElementById("scoreboard");s.innerHTML="Runde "+runde+" · ";
+ for(var i=0;i<spieler.length;i++){s.innerHTML+="<span class=\"chip"+(i===aktiv?" aktiv":"")+"\">"+spieler[i]+": "+punkte[i]+"</span>";}
+}
+function overlay(titel,text,onClose){
+ document.getElementById("ovTitel").textContent=titel;
+ document.getElementById("ovText").textContent=text;
+ document.getElementById("ovBtn").onclick=function(){overlaySchliessen();if(onClose)onClose();};
+ document.getElementById("overlay").className="offen";
+}
+function overlaySchliessen(){document.getElementById("overlay").className="";}
+spiele
+rWaehlen(2);
+</script>
+</body>
+</html>
