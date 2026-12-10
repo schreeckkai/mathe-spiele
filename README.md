@@ -14,6 +14,7 @@ Zielgruppe: Schüler:innen (Klasse 5–10 und gymnasiale Oberstufe) und Patenkin
 | Ableit-Schlange | V1.1, Stand 08.12.2026 | [Ableit_Schlange.html](Ableit_Schlange.html) |
 | Mathe-Racer: Ableit-Abfahrt | V1.1, Stand 08.12.2026 | [Mathe_Racer_Ableit_Abfahrt.html](Mathe_Racer_Ableit_Abfahrt.html) |
 | Ableit-Dobble | V1, Stand 08.12.2026 | [Ableit_Dobble.html](Ableit_Dobble.html) |
+| Graphen-Raten | V1, Stand 11.12.2026 | [Graphen_Raten_V1.html](Graphen_Raten_V1.html) |
 
 Zum Testen: Datei im Link öffnen → `Raw`-Ansicht → herunterladen und im Browser öffnen.
 
@@ -24,42 +25,27 @@ Zum Testen: Datei im Link öffnen → `Raw`-Ansicht → herunterladen und im Bro
 
 **Themen:** `pvs` (Punkt vor Stricht), `units` (Größen & Einheiten), `bruch` (Brüche), `prozent`, `terme` (Terme), `pytta` (Satz des Pythagoras), `zufall` (Wahrscheinlichkeit), `alles` (Mix).
 
-**Anpassen:** Im `<script>`-Block das Objekt `TRACKS` erweitern. Ein Thema ist eine Funktion, die `q(aufgabentext, ergebnis)` zurückgibt:
-
-```js
-const TRACKS = {
-  // … bestehende Themen …
-  meinThema: () => {
-    const a = rnd(9) + 2;
-    return q(`Ableitung von x^${a} = ?`, a);
-  }
-};
-```
-
-`alles` nimmt neue Themen automatisch in den Mix auf (dort `pick([...])`-Liste ergänzen).
+**Anpassen:** Im `<script>`-Block das Objekt `TRACKS` erweitern. Ein Thema ist eine Funktion, die `q(aufgabentext, ergebnis)` zurückgibt.
 
 ### 🐍 Rechen-Schlange
 [`Rechen_Schlange_V2.html`](Rechen_Schlange_V2.html) – Snake im 3B1B-Design mit großem Touch-D-Pad, kompatibel zur Racer-Farbpalette. Richtige Antwort = Futter (wachsen), falsche Antwort = Leben verlieren. Dient außerdem als **Struktur-/Steuerungs-Vorlage** für weitere Apps.
 
-**Themen:** `add1` (bis 20), `add2` (bis 100), `mul` (Einmaleins), `div`, `mix`, `percent` (Prozent & Größen), weitere Generatoren mit kompetitiven Distraktoren.
-
-**Anpassen:** analog über das Objekt `MODES` im `<script>`-Block.
-
 ### 🚗 Parkplatz-Puzzle
-[`Parkplatz_Puzzle.html`](Parkplatz_Puzzle.html) – Parkplatz-Schiebepuzzle im Rush-Hour-Prinzip für Kinder: Autos und Lkw nur vorwärts/rückwärts schieben, bis das rote Auto die Ausfahrt rechts erreicht. 360 feste, per BFS-Solver generierte und auf Lösbarkeit geprüfte Level in 6 Stufen (1 bis 31 Züge), Sterne pro Level, Zug-zurück, Touch-Steuerung (ziehen oder Pfeiltasten), Fortschritt lokal im Browser. Kein Aufgaben-Generator, eigenes kinderfreundliches Design.
+[`Parkplatz_Puzzle.html`](Parkplatz_Puzzle.html) – Parkplatz-Schiebepuzzle im Rush-Hour-Prinzip.
 
 ## Abgeleitete Spiele (Oberstufe)
 
 ### 🐍 Ableit-Schlange
-[`Ableit_Schlange.html`](Ableit_Schlange.html) – Rechen-Schlange-Vorlage, umgerüstet auf das Ableiten mit Potenz- und Faktorregel: Oben steht f(x), auf dem Spielfeld liegen drei Antwort-Pills – die richtige Ableitung und zwei Distraktoren aus typischen Fehlvorstellungen (Exponent bleibt stehen, Faktor n vergessen, konstanter Faktor c vergessen, nur Zähler erniedrigt, Vorzeichen vergessen). Level: Potenzregel (inkl. konstanter Funktionen), Faktorregel (inkl. Bruch-Faktoren wie ½x⁴), negative Exponenten, Bruch-Exponenten (Wurzeln) und Mix. Seit V1.1 mit echter hochgestellter Exponenten-Schrift (HTML-`<sup>` statt Mini-Unicode) und größeren Pills: Bruch-Exponenten wie x⁻¹⁄² sind auch auf dem Handy klar lesbar.
+[`Ableit_Schlange.html`](Ableit_Schlange.html) – Rechen-Schlange-Vorlage, umgerüstet auf das Ableiten mit Potenz- und Faktorregel.
 
 ### 🏎️ Mathe-Racer: Ableit-Abfahrt
-[`Mathe_Racer_Ableit_Abfahrt.html`](Mathe_Racer_Ableit_Abfahrt.html) – Retrowave-Racer, komplett auf Ableitungen umgerüstet: Es gibt nur noch drei Strecken – `ableit1` (Potenz- & Faktorregel inkl. Konstanten und Bruch-Faktoren), `ableit2` (negative und Bruch-Exponenten) und `mix`. Die Mittelstufen-Strecken sind entfernt. Oben steht f(x) → f′(x) = ?, gelenkt wird in die Spur mit der richtigen Ableitung; auch hier echte hochgestellte Exponenten statt Mini-Unicode.
+[`Mathe_Racer_Ableit_Abfahrt.html`](Mathe_Racer_Ableit_Abfahrt.html) – Retrowave-Racer, komplett auf Ableitungen umgerüstet.
 
 ### 🃏 Ableit-Dobble
-[`Ableit_Dobble.html`](Ableit_Dobble.html) – Wettkampf-Dobble für 2–3 Spieler:innen an einem iPad: In der Mitte liegt die Funktion f(x), jede Person hat eine eigene Karte mit sechs Termen (jeweils zur Sitzposition gedreht). Wer als Erste:r die richtige Ableitung f′(x) auf der eigenen Karte antippt, gewinnt die Runde; falsch getippt heißt 1,5 Sekunden gesperrt. Vor dem Start werden die Namen eingegeben, wählbar sind Thema (Potenzregel, Faktorregel, negative und Bruch-Exponenten, Mix) und Rundenzahl (5/10/15). Die Distraktoren stammen aus dem vollen Fehlvorstellungs-Pool des Arbeitsblatts, jede Karte bekommt pro Runde eine eigene Ziehung.
+[`Ableit_Dobble.html`](Ableit_Dobble.html) – Wettkampf-Dobble für 2–3 Spieler:innen an einem iPad.
 
-Alle drei Spiele teilen sich denselben Ableitungs-Generator `aufgabe(cN, cD, eN, eD)` für f(x) = (cN/cD)·x^(eN/eD): Er erzeugt die richtige Ableitung c·n·x^(n−1) und einen Pool typischer Schülerfehler, aus dem pro Aufgabe Distraktoren gezogen werden – die Fehlerarten entsprechen der Aufgabe „Finde den Fehler" des begleitenden Arbeitsblatts (Potenz-/Faktorregel).
+### 🕵️ Graphen-Raten
+[`Graphen_Raten_V1.html`](Graphen_Raten_V1.html) – Hinweis-Eliminationsspiel für 1–3 Spieler:innen (Hotseat am iPad, abwechselnd pro Runde). **Modus „Raten":** 12 Funktionsgraphen liegen als Snippets vor, einer ist heimlich das Ziel; per Button werden Schritt für Schritt Fachbegriff-Hinweise aufgedeckt (Nullstellen, Extremstellen, Wendepunkt, Polstelle, Periode, Amplitude, Symmetrie), falsche Graphen werden angetippt und abgewählt. Punkte = wenige Hinweise = mehr Punkte. **Modus „Bauen":** Ziel-Graph wird verbal beschrieben, die Spielenden tippen den passenden Funktionsterm, Live-Vorschau plottet, Prüfung numerisch an 41 Stellen. **KCGO-Bezug:** E.1 (ganzrationale Funktionen, Betrag, besondere Punkte), E.4 (e-Funktion), E.5 (sin/cos: Periode, Amplitude), Q1.3 (Kurvendiskussion: Nullstellen/Extrema/Wendepunkt), Q2.1 (gebrochenrational: Polstelle). **Anpassen:** Array `FUNCS` oben im `<script>`-Block – jeder Eintrag braucht `term`, `f(x)` und 5 gestufte `hints`.
 
 ## Neue Spiele aus Vorlagen ableiten
 
