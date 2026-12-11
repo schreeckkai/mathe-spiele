@@ -20,7 +20,7 @@ h1{font-size:20px;margin:0;color:var(--teal);letter-spacing:.5px;}
 #grid{width:100%;max-width:980px;padding:6px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
 @media(max-width:640px){#grid{grid-template-columns:repeat(3,1fr);}}
 .zelle{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:4px;cursor:pointer;position:relative;user-select:none;}
-.zelle canvas{width:100%;height:86px;display:block;border-radius:6px;background:#0a0c10;}
+.zelle canvas{width:100%;height:auto;aspect-ratio:35/22;display:block;border-radius:6px;background:#0a0c10;}
 .zelle .nr{position:absolute;top:6px;left:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:1px 7px;color:var(--blau);}
 .zelle.abgewaehlt{opacity:.28;}
 .zelle.abgewaehlt::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--rot);font-weight:700;}
@@ -159,7 +159,7 @@ function gridBauen(){
  for(var i=0;i<FUNCS.length;i++){(function(i){
    var z=document.createElement("div");z.className="zelle";z.id="z"+i;
    var nr=document.createElement("span");nr.className="nr";nr.textContent="Nr. "+(i+1);
-   var cv=document.createElement("canvas");cv.width=280;cv.height=172;
+   var cv=document.createElement("canvas");cv.width=560;cv.height=344;
    z.appendChild(nr);z.appendChild(cv);z.onclick=function(){zelleKlick(i);};
    g.appendChild(z);kurveZeichnen(cv,FUNCS[i].f);
  })(i);}
@@ -213,16 +213,18 @@ function zeichneRahmen(c,W,H,mL,mR,mT,mB,wx,wy,mitLabels){
  c.stroke();
  c.strokeStyle="#3d4a5c";c.lineWidth=1.5;c.beginPath();
  c.moveTo(fx0,Y(0));c.lineTo(fx1,Y(0));c.moveTo(X(0),fy0);c.lineTo(X(0),fy1);c.stroke();
+ var ap=Math.round(Math.min(W,H)*0.02);
  c.fillStyle="#3d4a5c";c.beginPath();
- c.moveTo(fx1,Y(0));c.lineTo(fx1-6,Y(0)-4);c.lineTo(fx1-6,Y(0)+4);c.closePath();c.fill();
- c.beginPath();c.moveTo(X(0),fy0);c.lineTo(X(0)-4,fy0+6);c.lineTo(X(0)+4,fy0+6);c.closePath();c.fill();
+ c.moveTo(fx1,Y(0));c.lineTo(fx1-ap,Y(0)-Math.round(ap*0.7));c.lineTo(fx1-ap,Y(0)+Math.round(ap*0.7));c.closePath();c.fill();
+ c.beginPath();c.moveTo(X(0),fy0);c.lineTo(X(0)-Math.round(ap*0.7),fy0+ap);c.lineTo(X(0)+Math.round(ap*0.7),fy0+ap);c.closePath();c.fill();
  if(mitLabels){
-  c.fillStyle="#6b7c90";c.font="11px system-ui";c.textAlign="center";c.textBaseline="alphabetic";
-  c.fillText("x",fx1-5,Y(0)-6);c.textAlign="left";c.fillText("y",X(0)+5,fy0+12);
+  var fs=Math.round(H*0.062),dx=Math.round(W*0.012),dy=Math.round(H*0.045);
+  c.fillStyle="#6b7c90";c.font=fs+"px system-ui";c.textAlign="center";c.textBaseline="alphabetic";
+  c.fillText("x",fx1-dx,Y(0)-dy);c.textAlign="left";c.fillText("y",X(0)+dx,fy0+Math.round(H*0.04));
   c.textAlign="center";
-  for(var t=Math.ceil(wx[0]);t<=wx[1];t++){if(t===0)continue;c.fillText(String(t),X(t),Math.min(fy1+13,H-3));}
+  for(var t=Math.ceil(wx[0]);t<=wx[1];t++){if(t===0)continue;c.fillText(String(t),X(t),Math.min(fy1+dy,H-3));}
   c.textAlign="right";
-  for(var t2=Math.ceil(wy[0]);t2<=wy[1];t2++){if(t2===0)continue;c.fillText(String(t2),X(0)-4,Y(t2)+4);}
+  for(var t2=Math.ceil(wy[0]);t2<=wy[1];t2++){if(t2===0)continue;c.fillText(String(t2),X(0)-dx,Y(t2)+Math.round(fs*0.35));}
  }
  return {X:X,Y:Y};
 }
@@ -241,7 +243,7 @@ function zeichneGraph(c,fn,X,Y,wx,ueber){
 function kurveZeichnen(cv,fn){
  var c=cv.getContext("2d"),W=cv.width,H=cv.height;
  var wx=[-3,3],wy=[-3,3];
- var r=zeichneRahmen(c,W,H,26,14,14,22,wx,wy,false);
+ var r=zeichneRahmen(c,W,H,Math.round(W*0.1),Math.round(W*0.05),Math.round(H*0.08),Math.round(H*0.14),wx,wy,true);
  zeichneGraph(c,fn,r.X,r.Y,wx,1.8);
 }
 

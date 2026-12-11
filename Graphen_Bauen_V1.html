@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Graphen-Bauen V1</title>
+<style>
+:root{--bg:#0a0c10;--panel:#12161d;--panel2:#0e1218;--line:#1e2630;--txt:#e8edf2;--teal:#5CD0B3;--gruen:#83C167;--gelb:#FFD35A;--rot:#FC6255;--blau:#58C4DD;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;touch-action:manipulation;}
+#marke{position:fixed;top:6px;right:10px;font-family:"Creepster",cursive;color:#644533;font-size:13px;opacity:.8;pointer-events:none;}
+header{width:100%;max-width:980px;padding:14px 14px 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
+h1{font-size:20px;margin:0;color:var(--teal);letter-spacing:.5px;}
+#scoreboard{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;}
+.chip.aktiv{border-color:var(--teal);color:var(--teal);font-weight:700;}
+#setup{width:100%;max-width:560px;padding:30px 18px;display:flex;flex-direction:column;gap:14px;}
+#setup h1{font-size:26px;text-align:center;}
+.karte{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;}
+.karte h3{margin:0 0 8px;font-size:15px;color:var(--blau);}
+.modus{display:flex;gap:8px;flex-wrap:wrap;}
+.modus button{flex:1;min-width:110px;background:var(--panel2);color:var(--txt);border:2px solid var(--line);font-weight:600;}
+.modus button.gew{background:var(--teal);color:#06251d;border-color:var(--teal);}
+#namen input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:10px;margin-top:6px;font-size:15px;}
+#startBtn{width:100%;padding:14px;font-size:17px;}
+#info{font-size:13px;color:#9aa7b4;text-align:center;line-height:1.5;}
+button{background:var(--teal);color:#06251d;border:none;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;}
+button:disabled{opacity:.35;cursor:default;}
+button.neben{background:var(--panel);color:var(--txt);border:1px solid var(--line);font-weight:600;}
+#spiel{display:none;width:100%;flex-direction:column;align-items:center;}
+#topicBar{width:100%;max-width:980px;padding:6px 14px;display:flex;gap:6px;flex-wrap:wrap;font-size:13px;}
+#beschreibung{width:100%;max-width:980px;margin:6px 14px;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:15px;line-height:1.6;box-sizing:border-box;}
+#beschreibung b{color:var(--gelb);}
+.panel{width:100%;max-width:980px;margin:6px 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-sizing:border-box;}
+.panel h3{margin:0 0 6px;font-size:13px;color:var(--blau);}
+canvas{width:100%;background:#0a0c10;border:1px solid var(--line);border-radius:10px;display:block;}
+#zielCanvas{height:300px;}
+#eigeneCanvas{height:220px;}
+#termRow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 14px;max-width:980px;width:calc(100% - 28px);}
+#term{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:12px;font-size:17px;font-family:ui-monospace,monospace;}
+#feedback{width:100%;max-width:980px;margin:0 14px;font-size:15px;min-height:22px;font-weight:700;}
+#steuerung{width:100%;max-width:980px;padding:10px 14px 24px;display:flex;gap:8px;flex-wrap:wrap;}
+#overlay{position:fixed;inset:0;background:rgba(5,7,10,.82);display:none;align-items:center;justify-content:center;z-index:10;padding:20px;}
+#overlay.offen{display:flex;}
+#overlay .karte{max-width:520px;width:100%;text-align:center;}
+#overlay h2{margin:0 0 10px;color:var(--teal);font-size:20px;}
+#overlay p{font-size:15px;line-height:1.5;}
+.zurueck{position:fixed;top:6px;left:10px;background:var(--panel);color:var(--txt);border:1px solid var(--line);padding:6px 12px;font-size:13px;border-radius:8px;font-weight:600;}
+</style>
+</head>
+<body>
+<div id="marke">mathe-oh</div>
+<button class="zurueck" id="zurBtn" style="display:none" onclick="zurueck()">← Setup</button>
+<div id="setup">
+  <h1>🔧 Graphen-Bauen</h1>
+  <div class="karte"><h3>Funktionstyp fokussieren</h3><div class="modus" id="topicBtns">
+    <button onclick="topicWaehlen('alle')" class="gew" id="tAlle">🎲 Gemischt</button>
+    <button onclick="topicWaehlen('poly')" id="tPoly">📈 Polynome</button>
+    <button onclick="topicWaehlen('trig')" id="tTrig">🌊 Trigonometrisch</button>
+    <button onclick="topicWaehlen('exp')" id="tExp">📉 e-Funktionen &amp; ln</button>
+    <button onclick="topicWaehlen('andere')" id="tAndere">➗ Betrag, gebrochen, Wurzel</button>
+  </div></div>
+  <div class="karte"><h3>Spieler (1–3, abwechselnd am iPad)</h3><div class="modus">
+    <button onclick="spielerWaehlen(1)" id="s1">1</button><button onclick="spielerWaehlen(2)" id="s2" class="gew">2</button><button onclick="spielerWaehlen(3)" id="s3">3</button>
+  </div><div id="namen"></div></div>
+  <button id="startBtn" onclick="starten()">Spiel starten ▶</button>
+  <div id="info">Ziel-Graph wird groß mit <b>beschrifteten Achsen</b> gezeigt und in Fachsprache beschrieben. Schreibt den passenden Funktionsterm – eure Eingabe wird live darunter geplottet. Punkte = max(1, 6 − Fehlversuche). Beim Fokus auf einen Funktionstyp kommen ca. 85 % der Ziele aus diesem Typ, der Rest als Distraktoren.</div>
+</div>
+<div id="spiel">
+<header><h1 id="titel">🔧 Graphen-Bauen</h1><div id="scoreboard"></div></header>
+<div id="topicBar"></div>
+<div id="beschreibung"></div>
+<div class="panel"><h3>Ziel-Graph (Achsen beschriftet, Graph verlässt das Koordinatensystem)</h3><canvas id="zielCanvas" width="900" height="300"></canvas></div>
+<div id="termRow"><input id="term" placeholder="Funktionsterm, z. B. sin(2*x)" autocomplete="off" oninput="zeichneEigene()"><button onclick="pruefeTerm()">✔ Prüfen</button></div>
+<div class="panel"><h3>Euer Graph (Live-Vorschau, Achsen beschriftet)</h3><canvas id="eigeneCanvas" width="900" height="220"></canvas></div>
+<div id="feedback"></div>
+<div id="steuerung"><button class="neben" onclick="naechsteRunde()">🔄 Neue Runde</button></div>
+</div>
+<div id="overlay"><div class="karte"><h2 id="ovTitel"></h2><p id="ovText"></p><button id="ovBtn" onclick="overlaySchliessen()">Weiter ▶</button></div></div>
+<script>
+"use strict";
+var FUNCS=[
+ {term:"x^2",typ:"poly",typName:"Polynom",f:function(x){return x*x;},desc:"Normalparabel: f(x) = x^2, Scheitel im Ursprung."},
+ {term:"(x-2)^2",typ:"poly",typName:"Polynom",f:function(x){return (x-2)*(x-2);},desc:"Normalparabel, um 2 nach rechts verschoben: f(x) = (x-2)^2."},
+ {term:"-x^2+4",typ:"poly",typName:"Polynom",f:function(x){return -x*x+4;},desc:"Nach unten geöffnete Parabel mit Scheitel (0|4) und Nullstellen bei x = ±2."},
+ {term:"(x-3)(x+1)",typ:"poly",typName:"Polynom",f:function(x){return (x-3)*(x+1);},desc:"Parabel in faktorisierter Form mit den Nullstellen x = 3 und x = -1."},
+ {term:"3*(x+1)^2-2",typ:"poly",typName:"Polynom",f:function(x){return 3*(x+1)*(x+1)-2;},desc:"Um den Faktor 3 in y-Richtung gestreckte, um 1 nach links und 2 nach unten verschobene Parabel."},
+ {term:"x^3-3x",typ:"poly",typName:"Polynom",f:function(x){return x*x*x-3*x;},desc:"Ganzrationale Funktion 3. Grades mit Wendepunkt im Ursprung."},
+ {term:"(x-2)(x+1)(x+3)",typ:"poly",typName:"Polynom",f:function(x){return (x-2)*(x+1)*(x+3);},desc:"Polynom 3. Grades mit den Nullstellen x = -3, -1 und 2."},
+ {term:"exp(x)",typ:"exp",typName:"e-Funktion / ln",f:function(x){return Math.exp(x);},desc:"Natürliche Exponentialfunktion f(x) = e^x."},
+ {term:"exp(-x)",typ:"exp",typName:"e-Funktion / ln",f:function(x){return Math.exp(-x);},desc:"Exponentialfunktion f(x) = e^(-x) (exponentieller Zerfall)."},
+ {term:"exp(0.5*x)",typ:"exp",typName:"e-Funktion / ln",f:function(x){return Math.exp(0.5*x);},desc:"Gedämpftes exponentielles Wachstum f(x) = e^(0,5x)."},
+ {term:"ln(x)",typ:"exp",typName:"e-Funktion / ln",f:function(x){return Math.log(x);},desc:"Natürlicher Logarithmus f(x) = ln(x) – Umkehrfunktion von e^x, Definitionsbereich ]0; +∞[."},
+ {term:"sin(x)",typ:"trig",typName:"trigonometrisch",f:function(x){return Math.sin(x);},desc:"Sinusfunktion f(x) = sin(x), Periode 2π, Amplitude 1."},
+ {term:"2*sin(x)",typ:"trig",typName:"trigonometrisch",f:function(x){return 2*Math.sin(x);},desc:"Sinusfunktion mit Amplitude 2: f(x) = 2·sin(x), Periode 2π."},
+ {term:"sin(2*x)",typ:"trig",typName:"trigonometrisch",f:function(x){return Math.sin(2*x);},desc:"Sinusfunktion mit Frequenz 2: f(x) = sin(2x), Periode π."},
+ {term:"cos(x)",typ:"trig",typName:"trigonometrisch",f:function(x){return Math.cos(x);},desc:"Kosinusfunktion f(x) = cos(x), Periode 2π, Maximum bei x = 0."},
+ {term:"cos(x-1)",typ:"trig",typName:"trigonometrisch",f:function(x){return Math.cos(x-1);},desc:"Kosinusfunktion, um 1 nach rechts verschoben: f(x) = cos(x-1), Maximum bei x = 1."},
+ {term:"|x|",typ:"andere",typName:"Betrag / gebrochen / Wurzel",f:function(x){return Math.abs(x);},desc:"Betragsfunktion f(x) = |x| mit Knickstelle im Ursprung."},
+ {term:"|x-2|",typ:"andere",typName:"Betrag / gebrochen / Wurzel",f:function(x){return Math.abs(x-2);},desc:"Betragsfunktion, um 2 nach rechts verschoben: f(x) = |x-2|, Knickstelle bei x = 2."},
+ {term:"1/x",typ:"andere",typName:"Betrag / gebrochen / Wurzel",f:function(x){return 1/x;},desc:"Gebrochen-rationale Funktion f(x) = 1/x mit Polstelle bei x = 0."},
+ {term:"1/(x-1)",typ:"andere",typName:"Betrag / gebrochen / Wurzel",f:function(x){return 1/(x-1);},desc:"Gebrochen-rationale Funktion mit Polstelle bei x = 1: f(x) = 1/(x-1)."},
+ {term:"sqrt(x)",typ:"andere",typName:"Betrag / gebrochen / Wurzel",f:function(x){return Math.sqrt(x);},desc:"Wurzelfunktion f(x) = √x, Definitionsbereich [0; +∞[."}
+];
+var topic="alle", spielerZahl=2, spieler=[], punkte=[], aktiv=0, runde=0, ziel=-1, versuche=0;
+function topicWaehlen(t){
+ topic=t;
+ var ids={alle:"tAlle",poly:"tPoly",trig:"tTrig",exp:"tExp",andere:"tAndere"};
+ for(var k in ids){document.getElementById(ids[k]).className=(k===t?"gew":"");}
+}
+function spielerWaehlen(n){spielerZahl=n;for(var i=1;i<=3;i++){document.getElementById("s"+i).className=(i===n?"gew":"");}namenFelder();}
+function namenFelder(){var d=document.getElementById("namen");d.innerHTML="";for(var i=0;i<spielerZahl;i++){var v="Spieler "+(i+1);d.innerHTML+="<input id=\"name"+i+"\" placeholder=\""+v+"\" value=\""+v+"\">";}}
+namenFelder();
+function starten(){
+ spieler=[];for(var i=0;i<spielerZahl;i++){spieler.push(document.getElementById("name"+i).value||("Spieler "+(i+1)));}
+ punkte=spieler.map(function(){return 0;});aktiv=0;runde=0;ziel=-1;
+ document.getElementById("setup").style.display="none";
+ document.getElementById("spiel").style.display="flex";
+ document.getElementById("zurBtn").style.display="block";
+ var namen={alle:"🎲 Gemischt",poly:"📈 Polynome",trig:"🌊 Trigonometrisch",exp:"📉 e-Funktionen & ln",andere:"➗ Betrag, gebrochen, Wurzel"};
+ document.getElementById("topicBar").innerHTML="<span class=\"chip\">Fokus: "+namen[topic]+"</span>";
+ naechsteRunde();
+}
+function zurueck(){location.reload();}
+function naechsteRunde(){
+ var idx,i;
+ do{
+  if(topic!=="alle"&&Math.random()<0.85){
+   var pool=[];for(i=0;i<FUNCS.length;i++){if(FUNCS[i].typ===topic)pool.push(i);}
+   idx=pool[Math.floor(Math.random()*pool.length)];
+  }else{idx=Math.floor(Math.random()*FUNCS.length);}
+ }while(idx===ziel&&FUNCS.length>1);
+ ziel=idx;versuche=0;runde++;aktiv=(runde-1)%spieler.length;
+ var d=FUNCS[ziel];
+ document.getElementById("beschreibung").innerHTML="<b>Beschreibung des Ziel-Graphen (Fachsprache):</b><br>"+d.desc+"<br><i>Typ: "+d.typName+"</i>";
+ document.getElementById("term").value="";
+ document.getElementById("feedback").textContent="";
+ zeichneZiel();zeichneEigene();zeigeScoreboard();overlaySchliessen();
+}
+function zeichneRahmen(c,W,H,mL,mR,mT,mB,wx,wy){
+ var fx0=mL,fx1=W-mR,fy0=mT,fy1=H-mB;
+ function X(x){return fx0+(x-wx[0])/(wx[1]-wx[0])*(fx1-fx0);}
+ function Y(y){return fy1-(y-wy[0])/(wy[1]-wy[0])*(fy1-fy0);}
+ c.clearRect(0,0,W,H);
+ c.strokeStyle="#151c26";c.lineWidth=1;c.beginPath();
+ for(var gx=Math.ceil(wx[0]);gx<=wx[1];gx++){if(gx===0)continue;c.moveTo(X(gx),fy0);c.lineTo(X(gx),fy1);}
+ for(var gy=Math.ceil(wy[0]);gy<=wy[1];gy++){if(gy===0)continue;c.moveTo(fx0,Y(gy));c.lineTo(fx1,Y(gy));}
+ c.stroke();
+ var ap=Math.round(Math.min(W,H)*0.02);
+ c.strokeStyle="#3d4a5c";c.lineWidth=1.5;c.beginPath();
+ c.moveTo(fx0,Y(0));c.lineTo(fx1,Y(0));c.moveTo(X(0),fy0);c.lineTo(X(0),fy1);c.stroke();
+ c.fillStyle="#3d4a5c";c.beginPath();
+ c.moveTo(fx1,Y(0));c.lineTo(fx1-ap,Y(0)-Math.round(ap*0.7));c.lineTo(fx1-ap,Y(0)+Math.round(ap*0.7));c.closePath();c.fill();
+ c.beginPath();c.moveTo(X(0),fy0);c.lineTo(X(0)-Math.round(ap*0.7),fy0+ap);c.lineTo(X(0)+Math.round(ap*0.7),fy0+ap);c.closePath();c.fill();
+ var fs=Math.round(H*0.05),dx=Math.round(W*0.012),dy=Math.round(H*0.04);
+ c.fillStyle="#6b7c90";c.font=fs+"px system-ui";c.textAlign="center";c.textBaseline="alphabetic";
+ c.fillText("x",fx1-dx,Y(0)-dy);c.textAlign="left";c.fillText("y",X(0)+dx,fy0+dy);
+ c.textAlign="center";
+ for(var t=Math.ceil(wx[0]);t<=wx[1];t++){if(t===0)continue;c.fillText(String(t),X(t),Math.min(fy1+dy,H-3));}
+ c.textAlign="right";
+ for(var t2=Math.ceil(wy[0]);t2<=wy[1];t2++){if(t2===0)continue;c.fillText(String(t2),X(0)-dx,Y(t2)+Math.round(fs*0.35));}
+ return {X:X,Y:Y};
+}
+function zeichneGraph(c,fn,X,Y,wx,ueber){
+ var xa=wx[0]-ueber,xb=wx[1]+ueber;
+ c.strokeStyle="#5CD0B3";c.lineWidth=2.5;c.beginPath();
+ var started=false;
+ for(var x=xa;x<=xb;x+=0.02){
+  var y=fn(x);
+  if(!isFinite(y)||Math.abs(y)>60){started=false;continue;}
+  var px=X(x),py=Y(y);
+  if(!started){c.moveTo(px,py);started=true;}else{c.lineTo(px,py);}
+ }
+ c.stroke();
+}
+function zeichneZiel(){
+ var cv=document.getElementById("zielCanvas");
+ var c=cv.getContext("2d"),W=cv.width,H=cv.height;
+ var wx=[-5,5],wy=[-4,4];
+ var r=zeichneRahmen(c,W,H,40,20,18,30,wx,wy);
+ zeichneGraph(c,FUNCS[ziel].f,r.X,r.Y,wx,2.5);
+}
+function normalize(s){
+ s=s.toLowerCase().replace(/\s+/g,"");
+ s=s.replace(/\|([^|]+)\|/g,"Math.abs($1)");
+ s=s.replace(/e\^/g,"EXP_");
+ s=s.replace(/\^/g,"**");
+ s=s.replace(/EXP_\(/g,"Math.exp(");
+ s=s.replace(/EXP_([A-Za-z0-9_.()]+)/g,"Math.exp($1)");
+ s=s.replace(/\bln\b/g,"Math.log");
+ s=s.replace(/(^|[({,=+\-*/])(-)([A-Za-z0-9_.()]+)\*\*([A-Za-z0-9_.()]+)/g,"$1-($3**$4)");
+ s=s.replace(/(\d)([a-z])/g,"$1*$2");
+ s=s.replace(/(\d)(x)/g,"$1*$2");
+ s=s.replace(/(\d)(\()/g,"$1*$2");
+ s=s.replace(/(\))(\()/g,"$1*$2");
+ s=s.replace(/(\))(x)/g,"$1*$2");
+ s=s.replace(/(x)(\()/g,"$1*$2");
+ s=s.replace(/pi/g,"Math.PI");
+ return s;
+}
+function parseTerm(s){
+ try{var f=new Function("x","with(Math){return ("+normalize(s)+");}");f(1);return f;}
+ catch(e){return null;}
+}
+function zeichneEigene(){
+ var cv=document.getElementById("eigeneCanvas");
+ var c=cv.getContext("2d"),W=cv.width,H=cv.height;
+ var f=parseTerm(document.getElementById("term").value);
+ var wx=[-5,5],wy=[-4,4];
+ var r=zeichneRahmen(c,W,H,40,20,18,30,wx,wy);
+ if(f){zeichneGraph(c,f,r.X,r.Y,wx,2.5);}
+}
+function pruefeTerm(){
+ var f=parseTerm(document.getElementById("term").value);
+ var fb=document.getElementById("feedback");
+ if(!f){fb.textContent="⚠ Term nicht verstanden. Beispiele: x^2-4, sin(2*x), exp(x), ln(x), sqrt(x)";fb.style.color="#FFD35A";return;}
+ var ok=true,verglichen=0;
+ for(var k=0;k<=80;k++){
+  var x=-6+12*k/80,y2v=FUNCS[ziel].f(x);
+  if(!isFinite(y2v)||Math.abs(y2v)>60)continue;
+  verglichen++;
+  var y1v=f(x);
+  if(!isFinite(y1v)||Math.abs(y1v-y2v)>0.2){ok=false;break;}
+ }
+ if(verglichen<10)ok=false;
+ if(ok){
+  var p=Math.max(1,6-versuche);punkte[aktiv]+=p;
+  fb.textContent="✅ Richtig! "+spieler[aktiv]+" +"+p+" Punkte. (Ziel-Term: "+FUNCS[ziel].term+")";fb.style.color="#83C167";
+  zeigeOverlay("✅ Richtig!",spieler[aktiv]+" hat den passenden Term gebaut und bekommt "+p+" Punkte (Fehlversuche: "+versuche+"). Ziel: f(x) = "+FUNCS[ziel].term+".",function(){naechsteRunde();});
+ }else{
+  versuche++;
+  fb.textContent="❌ Noch nicht passend (Fehlversuch "+versuche+"). Vergleicht euren Graphen mit Ziel-Graph und Beschreibung!";fb.style.color="#FC6255";
+ }
+}
+function zeigeScoreboard(){
+ var s=document.getElementById("scoreboard");s.innerHTML="Runde "+runde+" · ";
+ for(var i=0;i<spieler.length;i++){s.innerHTML+="<span class=\"chip"+(i===aktiv?" aktiv":"")+"\">"+spieler[i]+": "+punkte[i]+"</span>";}
+}
+function zeigeOverlay(titel,text,onClose){
+ document.getElementById("ovTitel").textContent=titel;
+ document.getElementById("ovText").textContent=text;
+ document.getElementById("ovBtn").onclick=function(){overlaySchliessen();if(onClose)onClose();};
+ document.getElementById("overlay").className="offen";
+}
+function overlaySchliessen(){document.getElementById("overlay").className="";}
+spielerWaehlen(2);
+</script>
+</body>
+</html>
