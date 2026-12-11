@@ -21,8 +21,7 @@ h1{font-size:20px;margin:0;color:var(--teal);letter-spacing:.5px;}
 @media(max-width:640px){#grid{grid-template-columns:repeat(3,1fr);}}
 .zelle{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:4px;cursor:pointer;position:relative;user-select:none;}
 .zelle canvas{width:100%;height:86px;display:block;border-radius:6px;background:#0a0c10;}
-.zelle .nr{position:absolute;top:6px;left:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;font-size:12px;pad
-ding:1px 7px;color:var(--blau);}
+.zelle .nr{position:absolute;top:6px;left:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:1px 7px;color:var(--blau);}
 .zelle.abgewaehlt{opacity:.28;}
 .zelle.abgewaehlt::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--rot);font-weight:700;}
 .zelle.richtig{border-color:var(--gruen);}
@@ -46,8 +45,7 @@ button.warn{background:var(--gelb);color:#3a2c00;}
 .modus button{flex:1;min-width:120px;background:var(--panel2);color:var(--txt);border:2px solid var(--line);font-weight:600;}
 .modus button.gew{background:var(--teal);color:#06251d;border-color:var(--teal);}
 #namen input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:10px;margin-top:6px;font-size:15px;}
-#startBtn{width:1
-00%;padding:14px;font-size:17px;}
+#startBtn{width:100%;padding:14px;font-size:17px;}
 #info{font-size:13px;color:#9aa7b4;text-align:center;line-height:1.5;}
 #bauen{width:100%;max-width:980px;padding:0 14px 24px;display:none;flex-direction:column;gap:10px;}
 #beschreibung{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.6;min-height:60px;}
@@ -84,13 +82,13 @@ button.warn{background:var(--gelb);color:#3a2c00;}
 <div id="hinweis"><b>Hinweise:</b> <span id="hinweisText">noch keine – Button drücken!</span><ol id="hinweisListe"></ol></div>
 <div id="grid"></div>
 <div id="steuerung">
-  <button id="btnHinweis" onclick="hinweis()">💡 Hinweis</button>
+  <button id="btnHinweis" onclick="neuerHinweis()">💡 Hinweis</button>
   <button id="btnRaten" class="warn" onclick="ratenArmen()">🎯 Ziel raten</button>
   <button id="btnNeu" class="neben" onclick="naechsteRunde()">🔄 Neue Runde</button>
 </div>
 <div id="bauen">
   <div id="beschreibung"></div>
-  <div id="termRow"><input id="term" placeholder="Funktionsterm, z. B. x^2-4" autocomplete="off" oninput="vorschau()"><button onclick="pruefen()">✔ Prüfen</button></div>
+  <div id="termRow"><input id="term" placeholder="Funktionsterm, z. B. x^2-4" autocomplete="off" oninput="zeichneVorschau()"><button onclick="pruefen()">✔ Prüfen</button></div>
   <canvas id="vorschau" width="900" height="220"></canvas>
   <div id="feedback"></div>
   <button class="neben" onclick="naechsteRunde()">🔄 Neue Runde</button>
@@ -123,8 +121,7 @@ var FUNCS=[
  {term:"1/(x-1)",f:function(x){return 1/(x-1);},desc:"Gebrochen-rationale Funktion mit Polstelle bei x = 1: f(x) = 1/(x-1).",hints:["Gebrochenrationale Funktion","Polstelle bei x = 1 mit Vorzeichenwechsel","Waagerechte Asymptote y = 0 (x-Achse)","Keine Nullstelle","Ast rechts von x = 1 oberhalb, links unterhalb der x-Achse"]},
  {term:"sqrt(x)",f:function(x){return Math.sqrt(x);},desc:"Wurzelfunktion f(x) = √x.",hints:["Wurzelfunktion","Definitionsbereich D = [0; +∞[","Nullstelle bei x = 0, verläuft durch (0|0) und (1|1)","Streng monoton steigend","Rechtsgekrümmt, steigt immer langsamer"]}
 ];
-var modus=0, spielerZahl=2, spieler=[], punkte=[], aktiv=0, runde=0, ziel
-=-1, abgewaehlt={}, hinweise=0, ratenModus=false;
+var modus=0, spielerZahl=2, spieler=[], punkte=[], aktiv=0, runde=0, ziel=-1, abgewaehlt={}, hinweise=0, ratenModus=false;
 
 function modusWaehlen(m){modus=m;document.getElementById("mRaten").className=(m===0?"gew":"");document.getElementById("mBauen").className=(m===1?"gew":"");}
 function spielerWaehlen(n){spielerZahl=n;for(var i=1;i<=3;i++){document.getElementById("s"+i).className=(i===n?"gew":"");}namenFelder();}
@@ -154,12 +151,11 @@ function naechsteRunde(){
  runde++;aktiv=(runde-1)%spieler.length;
  if(modus===0){gridBauen();hinweisListeZeichnen();document.getElementById("btnHinweis").disabled=false;}
  else{caseBauen();}
- scoreboard();overlaySchliessen();
+ zeigeScoreboard();overlaySchliessen();
 }
 
 function gridBauen(){
- var g=document.getElementById("grid")
-;g.innerHTML="";
+ var g=document.getElementById("grid");g.innerHTML="";
  for(var i=0;i<FUNCS.length;i++){(function(i){
    var z=document.createElement("div");z.className="zelle";z.id="z"+i;
    var nr=document.createElement("span");nr.className="nr";nr.textContent="Nr. "+(i+1);
@@ -172,15 +168,15 @@ function zelleKlick(i){
  if(modus!==0)return;
  if(ratenModus){
    var t=ziel;
-   overlay("Tipp: Nr. "+(i+1),"Ist das dein Tipp als Zielfunktion?",function(){
+   zeigeOverlay("Tipp: Nr. "+(i+1),"Ist das dein Tipp als Zielfunktion?",function(){
      ratenModus=false;document.getElementById("btnRaten").textContent="🎯 Ziel raten";
      if(i===t){
        var p=Math.max(1,6-hinweise);punkte[aktiv]+=p;
-       overlay("✅ Richtig!",spieler[aktiv]+" bekommt "+p+" Punkte (Hinweise: "+hinweise+"). Ziel war f(x) = "+FUNCS[t].term+".",function(){naechsteRunde();});
+       zeigeOverlay("✅ Richtig!",spieler[aktiv]+" bekommt "+p+" Punkte (Hinweise: "+hinweise+"). Ziel war f(x) = "+FUNCS[t].term+".",function(){naechsteRunde();});
      }else{
        document.getElementById("z"+i).className="zelle abgewaehlt";
        document.getElementById("z"+t).className="zelle richtig";
-       overlay("❌ Falsch","Nr. "+(i+1)+" war es nicht. Richtig war Nr. "+(t+1)+": f(x) = "+FUNCS[t].term+". Keine Punkte diese Runde.",function(){naechsteRunde();});
+       zeigeOverlay("❌ Falsch","Nr. "+(i+1)+" war es nicht. Richtig war Nr. "+(t+1)+": f(x) = "+FUNCS[t].term+". Keine Punkte diese Runde.",function(){naechsteRunde();});
      }
    });
    return;
@@ -195,15 +191,14 @@ function ratenArmen(){
  var g=document.getElementById("grid").children;
  for(var i=0;i<g.length;i++){if(!abgewaehlt[i]){g[i].className="zelle ratemodus";}}
 }
-function hinweis(){
+function neuerHinweis(){
  if(hinweise>=FUNCS[ziel].hints.length)return;
  hinweise++;hinweisListeZeichnen();
  if(hinweise>=FUNCS[ziel].hints.length){document.getElementById("btnHinweis").disabled=true;}
 }
 function hinweisListeZeichnen(){
  var l=document.getElementById("hinweisListe");l.innerHTML="";
- for(var i=0;i<hinweise;i++){var li=document.createElement("li");li.textContent=FUN
-CS[ziel].hints[i];l.appendChild(li);}
+ for(var i=0;i<hinweise;i++){var li=document.createElement("li");li.textContent=FUNCS[ziel].hints[i];l.appendChild(li);}
  document.getElementById("hinweisText").textContent=(hinweise===0?"noch keine – Button drücken!":(hinweise+" von "+FUNCS[ziel].hints.length+" Hinweisen aufgedeckt"));
 }
 
@@ -255,17 +250,17 @@ function caseBauen(){
  document.getElementById("beschreibung").innerHTML="<b>Beschreibung des Ziel-Graphen (Fachsprache):</b><br>"+d.desc+"<br><i>Schreibt den passenden Funktionsterm. (Ziel ist einer der "+FUNCS.length+" Graphen.)</i>";
  document.getElementById("term").value="";
  document.getElementById("feedback").textContent="";
- vorschau();
+ zeichneVorschau();
 }
 function normalize(s){
  s=s.toLowerCase().replace(/\s+/g,"");
  s=s.replace(/\|([^|]+)\|/g,"Math.abs($1)");
  s=s.replace(/e\^/g,"EXP_");
  s=s.replace(/\^/g,"**");
- s=s.replace(/(^|[({,=+\-*/])(-)([A-Za-z0-9_.()]+)\*\*([A-Za-z0-9_.()]+)/g,"$1-($3**$4)");
  s=s.replace(/EXP_\(/g,"Math.exp(");
  s=s.replace(/EXP_([A-Za-z0-9_.()]+)/g,"Math.exp($1)");
  s=s.replace(/\bln\b/g,"Math.log");
+ s=s.replace(/(^|[({,=+\-*/])(-)([A-Za-z0-9_.()]+)\*\*([A-Za-z0-9_.()]+)/g,"$1-($3**$4)");
  s=s.replace(/(\d)([a-z])/g,"$1*$2");
  s=s.replace(/(\d)(x)/g,"$1*$2");
  s=s.replace(/(\d)(\()/g,"$1*$2");
@@ -275,11 +270,12 @@ function normalize(s){
  s=s.replace(/pi/g,"Math.PI");
  return s;
 }
+
 function parseTerm(s){
  try{var f=new Function("x","with(Math){return ("+normalize(s)+");}");f(1);return f;}
  catch(e){return null;}
 }
-function vorschau(){
+function zeichneVorschau(){
  var cv=document.getElementById("vorschau");
  var W=cv.width,H=cv.height;
  var f=parseTerm(document.getElementById("term").value);
@@ -305,25 +301,24 @@ function pruefen(){
  if(ok){
   var p=Math.max(1,6-hinweise);punkte[aktiv]+=p;
   fb.textContent="✅ Richtig! "+spieler[aktiv]+" +"+p+" Punkte. (Ziel-Term: "+FUNCS[ziel].term+")";fb.style.color="#83C167";
-  overlay("✅ Richtig!",spieler[aktiv]+" hat den passenden Term gebaut und bekommt "+p+" Punkte.",function(){naechsteRunde();});
+  zeigeOverlay("✅ Richtig!",spieler[aktiv]+" hat den passenden Term gebaut und bekommt "+p+" Punkte.",function(){naechsteRunde();});
  }else{
   fb.textContent="❌ Noch nicht passend. Vergleicht euren Graphen mit der Beschreibung!";fb.style.color="#FC6255";
  }
 }
 
-function scoreboard(){
+function zeigeScoreboard(){
  var s=document.getElementById("scoreboard");s.innerHTML="Runde "+runde+" · ";
  for(var i=0;i<spieler.length;i++){s.innerHTML+="<span class=\"chip"+(i===aktiv?" aktiv":"")+"\">"+spieler[i]+": "+punkte[i]+"</span>";}
 }
-function overlay(titel,text,onClose){
+function zeigeOverlay(titel,text,onClose){
  document.getElementById("ovTitel").textContent=titel;
  document.getElementById("ovText").textContent=text;
  document.getElementById("ovBtn").onclick=function(){overlaySchliessen();if(onClose)onClose();};
  document.getElementById("overlay").className="offen";
 }
 function overlaySchliessen(){document.getElementById("overlay").className="";}
-spiele
-rWaehlen(2);
+spielerWaehlen(2);
 </script>
 </body>
 </html>
