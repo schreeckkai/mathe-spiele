@@ -262,8 +262,9 @@ function normalize(s){
  s=s.replace(/\|([^|]+)\|/g,"Math.abs($1)");
  s=s.replace(/e\^/g,"EXP_");
  s=s.replace(/\^/g,"**");
- s=s.replace(/-([A-Za-z0-9_.()]+)\*\*([A-Za-z0-9_.()]+)/g,"-($1**$2)");
+ s=s.replace(/(^|[({,=+\-*/])(-)([A-Za-z0-9_.()]+)\*\*([A-Za-z0-9_.()]+)/g,"$1-($3**$4)");
  s=s.replace(/EXP_\(/g,"Math.exp(");
+ s=s.replace(/EXP_([A-Za-z0-9_.()]+)/g,"Math.exp($1)");
  s=s.replace(/\bln\b/g,"Math.log");
  s=s.replace(/(\d)([a-z])/g,"$1*$2");
  s=s.replace(/(\d)(x)/g,"$1*$2");
