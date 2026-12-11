@@ -17,6 +17,8 @@ Zielgruppe: Schüler:innen (Klasse 5–10 und gymnasiale Oberstufe) und Patenkin
 | Graphen-Raten | V1, Stand 11.12.2026 | [Graphen_Raten_V1.html](Graphen_Raten_V1.html) |
 | Graphen-Raten V2 | V2, Stand 10.12.2026 | [Graphen_Raten_V2.html](Graphen_Raten_V2.html) |
 | Graphen-Bauen (Fokus-App) | V1, Stand 10.12.2026 | [Graphen_Bauen_V1.html](Graphen_Bauen_V1.html) |
+| Graphen-Raten V3 | V3, Stand 11.12.2026 | [Graphen_Raten_V3.html](Graphen_Raten_V3.html) |
+| Graphen-Bauen V2 (Schnipsel) | V2, Stand 11.12.2026 | [Graphen_Bauen_V2.html](Graphen_Bauen_V2.html) |
 
 Zum Testen: Datei im Link öffnen → `Raw`-Ansicht → herunterladen und im Browser öffnen.
 
@@ -54,6 +56,14 @@ Zum Testen: Datei im Link öffnen → `Raw`-Ansicht → herunterladen und im Bro
 
 ### 🔧 Graphen-Bauen (Fokus-App)
 [`Graphen_Bauen_V1.html`](Graphen_Bauen_V1.html) – eigene Bau-App mit **Funktionstyp-Fokus**: Ziel-Graph wird groß mit **beschrifteten Achsen** geplottet und in Fachsprache beschrieben; der eingegebene Term wird live in einem zweiten Diagramm darunter geplottet; Prüfung numerisch an 81 Stellen (Definitionsbereich des Ziels wird ausgespart). Fokus wählbar (Polynome / Trigonometrisch / e-Funktionen & ln / Betrag-gebrochen-Wurzel / Gemischt): ca. 85 % der Ziele aus dem Fokus-Typ, der Rest als Distraktoren. Punkte = max(1, 6 − Fehlversuche). **Anpassen:** Array `FUNCS` mit Feldern `term`, `f(x)`, `typ`, `typName`, `desc`.
+
+### 🕵️ Graphen-Raten V3
+
+Pro Runde nur **6 Graphen** (1 heimliches Ziel + 5 Distraktoren) im 3er-Raster, größere Kacheln für bessere Lesbarkeit. Die Distraktoren kommen aus der Map `CONFUSE`, also **typische Fehlvorstellungen** zum Ziel (z. B. `sin(2*x)` vs. `2*sin(x)`, `(x-2)^2` vs. `x^2-4`, `exp(-x)` vs. `exp(x)`, `|x|` vs. `x`) – Schwierigkeit läuft über die Distraktoren, nicht über die Anzahl. Achsen beschriftet, Graphen verlassen das Koordinatensystem (Ausschnitt ±3). Punkte = max(1, 6 − Hinweise). KCGO: E.1, E.4, E.5, Q1.3, Q2.1 (1/x erst Q2.1). Anpassung: `FUNCS` (term/f/hints) und `CONFUSE` (term → Distraktor-Terme).
+
+### 🧩 Graphen-Bauen V2 (Schnipsel)
+
+Zwei Modi: **🧩 Schnipsel legen** (Default) – Zielgraph verbal beschrieben, in **4 vertikale Streifen** geschnitten und gemischt im Pool, plus **1 Distraktor-Schnipsel** aus `CONFUSE`; per Tippen in die 4 Slots legen (Orientierung: Achsenbeschriftung + stetige Stoßstellen). **🔤 Term tippen** wie V1: Term eingeben, numerischer Check an 81 Stellen. Topic-Fokus (Polynome / trigonometrisch / e-Funktion & ln / andere) mit 85%-Regel, Fenster x ∈ [-6; 6], y ∈ [-4; 4]. Punkte = max(1, 6 − Fehlversuche). Anpassung: `FUNCS` (term/typ/typName/desc/f), `CONFUSE`, `N` (Anzahl Streifen).
 
 ## Neue Spiele aus Vorlagen ableiten
 
