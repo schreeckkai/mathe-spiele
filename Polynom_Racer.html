@@ -85,12 +85,6 @@
   <div class="card">
     <h2>MATHE-RACER</h2>
     <p>Renne gegen den Rivalen! Vor jedem Tor steht eine Polynomfunktion f(x) – lenke in die Spur mit der richtigen Ableitung f′(x), termweise mit der Summenregel. Richtig = Boost, falsch = der Rivale zieht vorbei. Steuern: ◀ ▶ Buttons, Pfeiltasten oder tippen.</p>
-    <div class="levels">
-      <button class="level" data-track="grad2">Quadratisch<small>Grad 2 · ax² + bx + c</small></button>
-      <button class="level" data-track="grad3">Kubisch<small>Grad 3 · ax³ + …</small></button>
-      <button class="level" data-track="grad4">Quartisch<small>Grad 4 · ax⁴ + …</small></button>
-      <button class="level" data-track="mix">Polynom-Mix<small>Grad 2 bis 4</small></button>
-    </div>
     <p style="margin-top:14px;font-weight:600;color:var(--text)">Tempo</p>
     <div class="levels speeds">
       <button class="speed" data-speed="chill">Entspannt<small>sehr viel Zeit zum Rechnen</small></button>
@@ -123,7 +117,6 @@
   const rnd = n => Math.floor(Math.random() * n);
   const pick = a => a[rnd(a.length)];
 
-  // ---------- Polynom-Generator: Summenregel (termweises Ableiten) ----------
   // Polynom-Generator: Summenregel (termweises Ableiten)
   // f(x) = a_n x^n + ... + a_1 x + a_0, ganzzahlige Koeffizienten, Grad 2-4
   const PSUP = { '-':'−', '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
@@ -158,20 +151,24 @@
   function polyDeriv(T) {
     return T.map(t => ({ c: t.c * t.e, e: t.e - 1 })).filter(t => t.c !== 0);
   }
-  // Polynom erzeugen: Grad grad, führender Koeffizient ≠ 0, gelegentlich fehlende Terme
-  function genPoly(grad) {
+  // Polynom erzeugen: Grad 2 bis 6, führender Koeffizient ≠ 0, maximal 3 Summanden
+  function genPoly() {
+    const grad = 2 + prnd(5);
     const T = [{ c: psgn() * (Math.random() < 0.3 ? 1 : 2 + prnd(5)), e: grad }];
-    for (let e = grad - 1; e >= 1; e--) {
-      if (Math.random() < 0.22) continue;             // Term fehlt
-      T.push({ c: psgn() * (1 + prnd(9)), e });
+    const nieder = [];                                  // freie Exponenten unter dem Grad
+    for (let e = grad - 1; e >= 0; e--) nieder.push(e);
+    const anzahl = 1 + prnd(2);                         // 1 oder 2 weitere Summanden → 2 bis 3 gesamt
+    const gewaehlt = [];
+    while (gewaehlt.length < anzahl && nieder.length) {
+      gewaehlt.push(nieder.splice(prnd(nieder.length), 1)[0]);
     }
-    if (Math.random() < 0.55) T.push({ c: psgn() * (1 + prnd(9)), e: 0 });
-    if (T.length === 1) T.push({ c: psgn() * (1 + prnd(9)), e: grad - 1 }); // mind. 2 Terme
+    gewaehlt.sort((a, b) => b - a);
+    gewaehlt.forEach(e => T.push({ c: psgn() * (1 + prnd(9)), e }));
     return T;
   }
   // Vollständige Aufgabe mit Distraktoren aus Fehlvorstellungen
-  function aufgabePoly(grad) {
-    const T = genPoly(grad);
+  function aufgabePoly() {
+    const T = genPoly();
     const D = polyDeriv(T);
     const richtig = polyStr(D);
     const orig = polyStr(T);
@@ -199,11 +196,9 @@
     };
   }
   const PMODES = {
-    grad2: () => aufgabePoly(2),
-    grad3: () => aufgabePoly(3),
-    grad4: () => aufgabePoly(4),
-    mix: () => aufgabePoly(2 + prnd(3))
+    poly: () => aufgabePoly()
   };
+
 
   // Anpassung an die Racer-Frageform: opts als Strings (Vergleich) + Term-Arrays (Tor-Zeichnung)
   function adaptPoly(a) {
@@ -216,10 +211,7 @@
     };
   }
   const TRACKS = {
-    grad2: () => adaptPoly(PMODES.grad2()),   // quadratische Polynome
-    grad3: () => adaptPoly(PMODES.grad3()),   // kubische Polynome
-    grad4: () => adaptPoly(PMODES.grad4()),   // quartische Polynome
-    mix: () => adaptPoly(PMODES.mix())        // Grad 2 bis 4 gemischt
+    poly: () => adaptPoly(PMODES.poly())      // Polynome Grad 2 bis 6, max. 3 Summanden
   };
 
 
@@ -612,7 +604,7 @@
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); steer(1); }
   });
 
-  let selected = 'grad2';
+  let selected = 'poly';
   document.querySelectorAll('button.speed').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('button.speed').forEach(b => b.classList.remove('sel'));
