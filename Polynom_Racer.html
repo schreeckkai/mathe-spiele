@@ -205,6 +205,11 @@
     const distr = a.poolT.slice();
     const optsT = [a.D];
     while (optsT.length < 3 && distr.length) optsT.push(distr.splice(Math.floor(Math.random() * distr.length), 1)[0]);
+    // Mischen: die richtige Ableitung darf nicht immer in derselben Spur liegen
+    for (let i = optsT.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [optsT[i], optsT[j]] = [optsT[j], optsT[i]];
+    }
     return {
       text: a.fStr, textHtml: a.fHtml, answer: a.aStr, answerHtml: a.aHtml,
       opts: optsT.map(polyStr), optsT: optsT, suffix: '  →  f′(x) = ?'
