@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Polynom-Schlange</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --panel: #0e1218;
+    --panel2: #12161d;
+    --text: #e8ecf1;
+    --dim: #8a93a3;
+    --teal: #5CD0B3;
+    --green: #83C167;
+    --yellow: #FFD35A;
+    --red: #FC6255;
+    --blue: #58C4DD;
+    --gold: #F0AC5F;
+    --violet: #B18CD9;
+    --brown: #644533;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-user-select: none; user-select: none;
+  }
+  header {
+    width: 100%;
+    max-width: 560px;
+    padding: 14px 16px 4px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .brand {
+    font-family: "Creepster", cursive;
+    font-size: 20px;
+    color: var(--brown);
+    letter-spacing: 1px;
+  }
+  h1 { font-size: 22px; font-weight: 700; color: var(--text); }
+  .hud {
+    width: 100%;
+    max-width: 560px;
+    padding: 6px 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    color: var(--dim);
+  }
+  .hud b { color: var(--teal); font-weight: 600; }
+  #question {
+    width: 100%;
+    max-width: 560px;
+    margin: 6px 0 10px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border-radius: 10px;
+    font-size: 25px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+  #question .prompt { color: var(--dim); font-size: 20px; font-weight: 600; }
+  #question .feedback { font-size: 15px; font-weight: 500; display: block; margin-top: 4px; min-height: 20px; }
+  canvas {
+    background: var(--panel);
+    border-radius: 12px;
+    display: block;
+    touch-action: none;
+    max-width: 100vw;
+  }
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    grid-auto-rows: 60px;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 14px;
+    touch-action: none;
+  }
+  .dbtn {
+    background: var(--panel2);
+    border: 1px solid #232a35;
+    color: var(--teal);
+    border-radius: 12px;
+    font-size: 24px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .dbtn:active { background: var(--teal); color: #06231b; border-color: var(--teal); }
+  #menuBtn {
+    background: var(--panel2);
+    border: 1px solid #232a35;
+    color: var(--dim);
+    border-radius: 8px;
+    font-size: 13px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  #menuBtn:hover { color: var(--text); border-color: var(--teal); }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 12, 16, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    background: var(--panel2);
+    border-radius: 14px;
+    padding: 28px;
+    max-width: 420px;
+    width: 100%;
+    text-align: left;
+  }
+  .card h2 { font-size: 24px; margin-bottom: 6px; }
+  .card h2 .brand { font-size: 26px; margin-right: 8px; }
+  .card p { color: var(--dim); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  button.level {
+    background: var(--panel);
+    border: 1px solid #232a35;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 14px 10px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  button.level small { display: block; font-weight: 400; color: var(--dim); font-size: 12px; margin-top: 2px; }
+  button.level:hover { border-color: var(--teal); }
+  button.primary {
+    width: 100%;
+    background: var(--teal);
+    color: #06231b;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.primary:hover { filter: brightness(1.1); }
+  .score-line { font-size: 17px; margin-bottom: 18px; }
+  .score-line b { color: var(--gold); }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Polynom-Schlange</h1>
+  <span class="brand">Kai's Spiele</span>
+</header>
+<div class="hud">
+  <span>Punkte: <b id="score">0</b></span>
+  <span>Länge: <b id="len">3</b></span>
+  <span id="lives"></span>
+  <button id="menuBtn" type="button">Menü</button>
+</div>
+<div id="question">…<span class="feedback" id="feedback"></span></div>
+<canvas id="board" width="560" height="560"></canvas>
+
+<div class="dpad">
+  <span></span>
+  <button class="dbtn" data-dir="up">▲</button>
+  <span></span>
+  <button class="dbtn" data-dir="left">◀</button>
+  <button class="dbtn" data-dir="down">▼</button>
+  <button class="dbtn" data-dir="right">▶</button>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h2><span class="brand">Polynom-Schlange</span>Level wählen</h2>
+    <p>Oben steht eine Polynomfunktion f(x) – friss mit der Schlange die richtige Ableitung f′(x), termweise mit der Summenregel! Zwei der drei Antworten sind typische Schülerfehler: Absolutglied bleibt stehen, Exponent nicht erniedrigt, Faktor vergessen, Vorzeichen verloren … Steuere mit Pfeil-Buttons, Wischen oder Pfeiltasten. Drei Fehler und das Spiel ist vorbei.</p>
+    <div class="levels">
+      <button class="level" data-mode="grad2">Quadratisch<small>f(x) = ax² + bx + c</small></button>
+      <button class="level" data-mode="grad3">Kubisch<small>f(x) = ax³ + … · Grad 3</small></button>
+      <button class="level" data-mode="grad4">Quartisch<small>f(x) = ax⁴ + … · Grad 4</small></button>
+      <button class="level" data-mode="mix">Alles gemischt<small>Grad 2 bis 4</small></button>
+    </div>
+    <button class="primary" id="startBtn">Los geht's!</button>
+    <p class="hint">Läuft offline im Browser · Pfeiltasten / WASD / Wischen</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="gameover">
+  <div class="card">
+    <h2 id="goTitle">Game Over</h2>
+    <p id="goMsg"></p>
+    <div class="score-line">Du hast <b id="goScore">0</b> Punkte erreicht und <b id="goRight">0</b> Ableitungen richtig bestimmt.</div>
+    <button class="primary" id="againBtn">Nochmal spielen</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  const COLS = 20, ROWS = 20;
+  const CELL = canvas.width / COLS;
+
+  // responsive: shrink canvas on small screens
+  function fit() {
+    const s = Math.min(window.innerWidth - 8, 560, window.innerHeight - 330);
+    canvas.style.width = s + 'px';
+    canvas.style.height = s + 'px';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  const COLORS = {
+    bg: '#0e1218', grid: '#161c26', snakeHead: '#83C167', snake: '#5CD0B3',
+    wrong: '#FC6255', dim: '#8a93a3', text: '#e8ecf1',
+    good: '#83C167', gold: '#F0AC5F'
+  };
+
+  let mode, snake, dir, pendingDir, foods, question, correct, correctHtml, score, lives, rightCount;
+  let speed = 240, timer = null, alive = false, growth = 0;
+
+  const rnd = n => Math.floor(Math.random() * n);
+
+  // ---------- Polynom-Generator: Summenregel (termweises Ableiten) ----------
+  // Polynom-Generator: Summenregel (termweises Ableiten)
+  // f(x) = a_n x^n + ... + a_1 x + a_0, ganzzahlige Koeffizienten, Grad 2-4
+  const PSUP = { '-':'−', '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+  const psup = s => String(s).split('').map(ch => PSUP[ch] || ch).join('');
+  const prnd = n => Math.floor(Math.random() * n);
+  const psgn = () => Math.random() < 0.5 ? 1 : -1;
+  
+  // einzelner Term {c, e} als Unicode-String (−2x³, x⁴, 5)
+  function tStr(c, e) {
+    if (e === 0) return String(c).replace('-', '−');
+    const cs = (c === 1) ? '' : (c === -1) ? '−' : String(c).replace('-', '−');
+    return cs + 'x' + ((e === 1) ? '' : psup(e));
+  }
+  // einzelner Term als HTML mit <sup>
+  function tHtml(c, e) {
+    if (e === 0) return String(c).replace('-', '−');
+    const cs = (c === 1) ? '' : (c === -1) ? '−' : String(c).replace('-', '−');
+    return cs + 'x' + ((e === 1) ? '' : '<sup>' + e + '</sup>');
+  }
+  // Polynom (absteigend sortierte Terme) als String/HTML
+  function polyStr(T) {
+    let s = tStr(T[0].c, T[0].e);
+    for (let i = 1; i < T.length; i++) s += (T[i].c < 0 ? ' − ' : ' + ') + tStr(Math.abs(T[i].c), T[i].e);
+    return s;
+  }
+  function polyHtml(T) {
+    let s = tHtml(T[0].c, T[0].e);
+    for (let i = 1; i < T.length; i++) s += (T[i].c < 0 ? ' − ' : ' + ') + tHtml(Math.abs(T[i].c), T[i].e);
+    return s;
+  }
+  // Ableitung termweise: Exponent erniedrigen, Faktor davor; Konstante fällt weg
+  function polyDeriv(T) {
+    return T.map(t => ({ c: t.c * t.e, e: t.e - 1 })).filter(t => t.c !== 0);
+  }
+  // Polynom erzeugen: Grad grad, führender Koeffizient ≠ 0, gelegentlich fehlende Terme
+  function genPoly(grad) {
+    const T = [{ c: psgn() * (Math.random() < 0.3 ? 1 : 2 + prnd(5)), e: grad }];
+    for (let e = grad - 1; e >= 1; e--) {
+      if (Math.random() < 0.22) continue;             // Term fehlt
+      T.push({ c: psgn() * (1 + prnd(9)), e });
+    }
+    if (Math.random() < 0.55) T.push({ c: psgn() * (1 + prnd(9)), e: 0 });
+    if (T.length === 1) T.push({ c: psgn() * (1 + prnd(9)), e: grad - 1 }); // mind. 2 Terme
+    return T;
+  }
+  // Vollständige Aufgabe mit Distraktoren aus Fehlvorstellungen
+  function aufgabePoly(grad) {
+    const T = genPoly(grad);
+    const D = polyDeriv(T);
+    const richtig = polyStr(D);
+    const orig = polyStr(T);
+    const poolT = [];
+    const push = terms => {
+      if (!terms.length) return;
+      const s = polyStr(terms);
+      if (s !== richtig && s !== orig && !poolT.some(p => polyStr(p) === s)) poolT.push(terms);
+    };
+    const a0 = T.find(t => t.e === 0);
+    if (a0) push(D.concat([{ c: a0.c, e: 0 }]));                                  // Absolutglied bleibt stehen
+    push(T.filter(t => t.e > 0).map(t => ({ c: t.c * t.e, e: t.e })));            // Exponent nicht erniedrigt
+    push(T.filter(t => t.e > 0).map(t => ({ c: t.c, e: t.e - 1 })));              // Faktor n vergessen
+    if (D.length > 1) {                                                           // Vorzeichen eines Terms verloren
+      const i = 1 + prnd(D.length - 1);
+      push(D.map((t, k) => k === i ? { c: -t.c, e: t.e } : t));
+    }
+    push([{ c: T[0].c * T[0].e, e: T[0].e - 1 }].concat(T.slice(1)));             // nur erster Term abgeleitet
+    push([{ c: T[0].c, e: T[0].e - 1 }].concat(D.slice(1)));                      // Faktor nur beim ersten Term vergessen
+    return {
+      T: T, D: D, poolT: poolT,
+      fStr: 'f(x) = ' + orig, fHtml: 'f(x) = ' + polyHtml(T),
+      aStr: richtig, aHtml: polyHtml(D),
+      poolStr: poolT.map(polyStr), poolHtml: poolT.map(polyHtml)
+    };
+  }
+  const PMODES = {
+    grad2: () => aufgabePoly(2),
+    grad3: () => aufgabePoly(3),
+    grad4: () => aufgabePoly(4),
+    mix: () => aufgabePoly(2 + prnd(3))
+  };
+
+
+  // ---------- Spiel-Logik ----------
+  function newQuestion() {
+    const mq = PMODES[mode]();
+    question = mq; correct = mq.aStr; correctHtml = mq.aHtml;
+    document.getElementById('question').innerHTML =
+      mq.fHtml + '  <span class="prompt">→ f′(x) = ?</span><span class="feedback" id="feedback"></span>';
+    const distr = mq.poolT.slice();
+    const optsT = [mq.D];
+    while (optsT.length < 3 && distr.length) optsT.push(distr.splice(Math.floor(Math.random() * distr.length), 1)[0]);
+    mq.optsT = optsT;
+    placeFoods(optsT);
+  }
+
+  function placeFoods(optsT) {
+    foods = [];
+    const occ = new Set(snake.map(s => s.x + ',' + s.y));
+    optsT.forEach(terms => {
+      let x, y, key;
+      do {
+        x = 2 + rnd(COLS - 4); y = 1 + rnd(ROWS - 2); key = x + ',' + y;
+      } while (occ.has(key) || foods.some(f => Math.max(Math.abs(f.x - x), Math.abs(f.y - y)) < 4));
+      occ.add(key);
+      foods.push({ x, y, val: polyStr(terms), terms: terms });
+    });
+  }
+
+  function start(m) {
+    mode = m; score = 0; lives = 3; rightCount = 0; speed = 240; growth = 0;
+    snake = [{x: 10, y: 10}, {x: 9, y: 10}, {x: 8, y: 10}];
+    dir = {x: 1, y: 0}; pendingDir = dir;
+    alive = true;
+    updateHud();
+    newQuestion();
+    document.getElementById('menu').classList.add('hidden');
+    document.getElementById('gameover').classList.add('hidden');
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, speed);
+  }
+
+  function gameOver(win) {
+    alive = false; clearInterval(timer);
+    document.getElementById('goTitle').textContent = win ? 'Geschafft!' : 'Game Over';
+    document.getElementById('goMsg').textContent = win
+      ? 'Alle drei Leben intakt – Ableit-Profi!'
+      : 'Übung macht den Meister. Probier es gleich nochmal!';
+    document.getElementById('goScore').textContent = score;
+    document.getElementById('goRight').textContent = rightCount;
+    document.getElementById('gameover').classList.remove('hidden');
+  }
+
+  function updateHud() {
+    document.getElementById('score').textContent = score;
+    document.getElementById('len').textContent = snake.length;
+    document.getElementById('lives').innerHTML =
+      '❤️'.repeat(lives) + '<span style="opacity:.25">' + '❤️'.repeat(3 - lives) + '</span>';
+  }
+
+  function feedback(msg, color) {
+    const el = document.getElementById('feedback');
+    if (el) { el.innerHTML = msg; el.style.color = color; }
+  }
+
+  function tick() {
+    if (!alive) return;
+    dir = pendingDir;
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    // freundlich: durch Wand (Wrap)
+    head.x = (head.x + COLS) % COLS;
+    head.y = (head.y + ROWS) % ROWS;
+
+    if (snake.some(s => s.x === head.x && s.y === head.y)) {
+      lives--; updateHud();
+      feedback('Autsch! Du hast dich selbst gebissen.', COLORS.wrong);
+      if (lives <= 0) return gameOver(false);
+      snake = snake.slice(0, Math.max(3, snake.length - 2));
+      return;
+    }
+    snake.unshift(head);
+
+    const f = foods.findIndex(fd => fd.x === head.x && fd.y === head.y);
+    if (f >= 0) {
+      if (foods[f].val === correct) {
+        score += 10; rightCount++; growth += 2;
+        if (speed > 130) { speed -= 6; clearInterval(timer); timer = setInterval(tick, speed); }
+        snake.pop();
+        newQuestion();
+        feedback('Richtig! +10 Punkte', COLORS.good);
+      } else {
+        lives--;
+        snake.pop();
+        if (lives <= 0) { updateHud(); return gameOver(false); }
+        updateHud();
+        placeFoods(question.optsT);
+        feedback(`Falsch! Richtig ist f′(x) = ${correctHtml}. Nochmal!`, COLORS.wrong);
+      }
+    } else if (growth > 0) {
+      growth--;
+    } else {
+      snake.pop();
+    }
+    updateHud();
+    draw();
+  }
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function draw() {
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 1;
+    for (let i = 1; i < COLS; i++) {
+      ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, canvas.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(canvas.width, i * CELL); ctx.stroke();
+    }
+    // Futter = Ableitungen (Antwort-Pills mit echtem hochgestelltem Exponenten)
+    foods.forEach(fd => {
+      const cx = (fd.x + 0.5) * CELL, cy = (fd.y + 0.5) * CELL;
+      // Segmente je Term: Vorzeichen, Basis (Koeffizient + x), Exponent
+      const segs = fd.terms.map((t, i) => {
+        const sign = i === 0 ? (t.c < 0 ? '−' : '') : (t.c < 0 ? ' − ' : ' + ');
+        const abs = Math.abs(t.c);
+        let base, exp = '';
+        if (t.e === 0) base = String(abs);
+        else {
+          base = (abs === 1 ? '' : String(abs)) + 'x';
+          if (t.e > 1) exp = String(t.e);
+        }
+        return { sign: sign, base: base, exp: exp };
+      });
+      ctx.font = 'bold 12px system-ui';
+      // Breiten sauber messen (Basis 12px, Exponent 9px)
+      const w12 = s => { ctx.font = 'bold 12px system-ui'; return ctx.measureText(s.sign + s.base).width; };
+      const w9 = s => { ctx.font = 'bold 9px system-ui'; return s.exp ? ctx.measureText(s.exp).width : 0; };
+      const segWidth = s => w12(s) + w9(s);
+      const total = segs.reduce((a, s) => a + segWidth(s), 0);
+      const MAXW = 158;
+      let lines = [segs];
+      if (total + 16 > MAXW && segs.length > 1) {
+        let best = 1, bestDiff = 1e9;
+        for (let k = 1; k < segs.length; k++) {
+          const w1 = segs.slice(0, k).reduce((a, s) => a + segWidth(s), 0);
+          const w2 = total - w1;
+          if (Math.abs(w1 - w2) < bestDiff && Math.max(w1, w2) + 16 <= MAXW) { bestDiff = Math.abs(w1 - w2); best = k; }
+        }
+        lines = [segs.slice(0, best), segs.slice(best)];
+      }
+      const lineW = l => l.reduce((a, s) => a + segWidth(s), 0);
+      const w = Math.max.apply(null, lines.map(lineW)) + 16;
+      const lh = 15, h = lines.length === 1 ? 26 : 26 + (lines.length - 1) * lh;
+      ctx.fillStyle = '#12161d';
+      rr(cx - w / 2, cy - h / 2, w, h, 9); ctx.fill();
+      ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = COLORS.text;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      lines.forEach((l, li) => {
+        let x = cx - lineW(l) / 2;
+        const y = cy + (li - (lines.length - 1) / 2) * lh;
+        l.forEach(s => {
+          ctx.font = 'bold 12px system-ui';
+          ctx.fillText(s.sign + s.base, x, y + 1);
+          x += ctx.measureText(s.sign + s.base).width;
+          if (s.exp) {
+            ctx.font = 'bold 9px system-ui';
+            ctx.fillText(s.exp, x, y - 5);
+            x += ctx.measureText(s.exp).width;
+          }
+        });
+      });
+    });
+    // Schlange
+    snake.forEach((s, i) => {
+      ctx.fillStyle = i === 0 ? COLORS.snakeHead : COLORS.snake;
+      const pad = i === 0 ? 1 : 2.5;
+      rr(s.x * CELL + pad, s.y * CELL + pad, CELL - 2 * pad, CELL - 2 * pad, 5);
+      ctx.fill();
+    });
+    // Augen
+    const h = snake[0];
+    ctx.fillStyle = '#0a0c10';
+    const ex = (h.x + 0.5) * CELL, ey = (h.y + 0.5) * CELL;
+    const off = CELL * 0.18;
+    const px = dir.x !== 0 ? dir.x * off : 0, py = dir.y !== 0 ? dir.y * off : 0;
+    ctx.beginPath(); ctx.arc(ex - off * 0.6 + px, ey - off * 0.6 + py, CELL * 0.09, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + off * 0.6 + px, ey - off * 0.6 + py, CELL * 0.09, 0, 7); ctx.fill();
+  }
+
+  // ---------- Steuerung ----------
+  const KEYS = {
+    ArrowUp: {x:0,y:-1}, ArrowDown: {x:0,y:1}, ArrowLeft: {x:-1,y:0}, ArrowRight: {x:1,y:0},
+    w: {x:0,y:-1}, s: {x:0,y:1}, a: {x:-1,y:0}, d: {x:1,y:0},
+    W: {x:0,y:-1}, S: {x:0,y:1}, A: {x:-1,y:0}, D: {x:1,y:0}
+  };
+  document.addEventListener('keydown', e => {
+    const nd = KEYS[e.key];
+    if (!nd) return;
+    e.preventDefault();
+    if (nd.x === -dir.x && nd.y === -dir.y) return; // kein 180°-Turn
+    pendingDir = nd;
+  });
+
+  let touchStart = null;
+  canvas.addEventListener('touchstart', e => {
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  canvas.addEventListener('touchend', e => {
+    if (!touchStart) return;
+    const dx = e.changedTouches[0].clientX - touchStart.x;
+    const dy = e.changedTouches[0].clientY - touchStart.y;
+    const nd = Math.abs(dx) > Math.abs(dy)
+      ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
+    if (!(nd.x === -dir.x && nd.y === -dir.y)) pendingDir = nd;
+    touchStart = null;
+  }, { passive: true });
+
+  // ---------- Menü ----------
+  let selectedMode = 'grad2';
+  document.querySelectorAll('button.level').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('button.level').forEach(b => b.style.borderColor = '#232a35');
+      btn.style.borderColor = '#5CD0B3';
+      selectedMode = btn.dataset.mode;
+    });
+  });
+  document.getElementById('startBtn').addEventListener('click', () => start(selectedMode));
+  document.getElementById('againBtn').addEventListener('click', () => start(selectedMode));
+
+  const DIRS = {
+    up: {x: 0, y: -1}, down: {x: 0, y: 1},
+    left: {x: -1, y: 0}, right: {x: 1, y: 0}
+  };
+  function setDir(nd) {
+    if (!nd || !alive) return;
+    if (nd.x === -dir.x && nd.y === -dir.y) return;
+    pendingDir = nd;
+  }
+  document.querySelectorAll('.dbtn').forEach(btn => {
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      setDir(DIRS[btn.dataset.dir]);
+    });
+  });
+
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    alive = false;
+    clearInterval(timer);
+    document.getElementById('menu').classList.remove('hidden');
+  });
+})();
+</script>
+</body>
+</html>
