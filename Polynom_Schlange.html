@@ -188,14 +188,8 @@
 
 <div class="overlay" id="menu">
   <div class="card">
-    <h2><span class="brand">Polynom-Schlange</span>Level wählen</h2>
+    <h2><span class="brand">Polynom-Schlange</span>Polynome ableiten</h2>
     <p>Oben steht eine Polynomfunktion f(x) – friss mit der Schlange die richtige Ableitung f′(x), termweise mit der Summenregel! Zwei der drei Antworten sind typische Schülerfehler: Absolutglied bleibt stehen, Exponent nicht erniedrigt, Faktor vergessen, Vorzeichen verloren … Steuere mit Pfeil-Buttons, Wischen oder Pfeiltasten. Drei Fehler und das Spiel ist vorbei.</p>
-    <div class="levels">
-      <button class="level" data-mode="grad2">Quadratisch<small>f(x) = ax² + bx + c</small></button>
-      <button class="level" data-mode="grad3">Kubisch<small>f(x) = ax³ + … · Grad 3</small></button>
-      <button class="level" data-mode="grad4">Quartisch<small>f(x) = ax⁴ + … · Grad 4</small></button>
-      <button class="level" data-mode="mix">Alles gemischt<small>Grad 2 bis 4</small></button>
-    </div>
     <button class="primary" id="startBtn">Los geht's!</button>
     <p class="hint">Läuft offline im Browser · Pfeiltasten / WASD / Wischen</p>
   </div>
@@ -236,7 +230,6 @@
 
   const rnd = n => Math.floor(Math.random() * n);
 
-  // ---------- Polynom-Generator: Summenregel (termweises Ableiten) ----------
   // Polynom-Generator: Summenregel (termweises Ableiten)
   // f(x) = a_n x^n + ... + a_1 x + a_0, ganzzahlige Koeffizienten, Grad 2-4
   const PSUP = { '-':'−', '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
@@ -271,20 +264,24 @@
   function polyDeriv(T) {
     return T.map(t => ({ c: t.c * t.e, e: t.e - 1 })).filter(t => t.c !== 0);
   }
-  // Polynom erzeugen: Grad grad, führender Koeffizient ≠ 0, gelegentlich fehlende Terme
-  function genPoly(grad) {
+  // Polynom erzeugen: Grad 2 bis 6, führender Koeffizient ≠ 0, maximal 3 Summanden
+  function genPoly() {
+    const grad = 2 + prnd(5);
     const T = [{ c: psgn() * (Math.random() < 0.3 ? 1 : 2 + prnd(5)), e: grad }];
-    for (let e = grad - 1; e >= 1; e--) {
-      if (Math.random() < 0.22) continue;             // Term fehlt
-      T.push({ c: psgn() * (1 + prnd(9)), e });
+    const nieder = [];                                  // freie Exponenten unter dem Grad
+    for (let e = grad - 1; e >= 0; e--) nieder.push(e);
+    const anzahl = 1 + prnd(2);                         // 1 oder 2 weitere Summanden → 2 bis 3 gesamt
+    const gewaehlt = [];
+    while (gewaehlt.length < anzahl && nieder.length) {
+      gewaehlt.push(nieder.splice(prnd(nieder.length), 1)[0]);
     }
-    if (Math.random() < 0.55) T.push({ c: psgn() * (1 + prnd(9)), e: 0 });
-    if (T.length === 1) T.push({ c: psgn() * (1 + prnd(9)), e: grad - 1 }); // mind. 2 Terme
+    gewaehlt.sort((a, b) => b - a);
+    gewaehlt.forEach(e => T.push({ c: psgn() * (1 + prnd(9)), e }));
     return T;
   }
   // Vollständige Aufgabe mit Distraktoren aus Fehlvorstellungen
-  function aufgabePoly(grad) {
-    const T = genPoly(grad);
+  function aufgabePoly() {
+    const T = genPoly();
     const D = polyDeriv(T);
     const richtig = polyStr(D);
     const orig = polyStr(T);
@@ -312,11 +309,9 @@
     };
   }
   const PMODES = {
-    grad2: () => aufgabePoly(2),
-    grad3: () => aufgabePoly(3),
-    grad4: () => aufgabePoly(4),
-    mix: () => aufgabePoly(2 + prnd(3))
+    poly: () => aufgabePoly()
   };
+
 
 
   // ---------- Spiel-Logik ----------
@@ -540,7 +535,7 @@
   }, { passive: true });
 
   // ---------- Menü ----------
-  let selectedMode = 'grad2';
+  let selectedMode = 'poly';
   document.querySelectorAll('button.level').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('button.level').forEach(b => b.style.borderColor = '#232a35');

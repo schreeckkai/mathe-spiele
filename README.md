@@ -53,16 +53,16 @@ Zum Testen: Datei im Link öffnen → `Raw`-Ansicht → herunterladen und im Bro
 
 ## Polynom-Spiele (Oberstufe, Summenregel)
 
-Dasselbe Konzept für das termweise Ableiten von Polynomfunktionen (f(x) = axⁿ + … + bx + c, Grad 2 bis 4) mit Fehlvorstellungs-Distraktoren: Absolutglied bleibt stehen, Exponent nicht erniedrigt, Faktor vergessen, Vorzeichen verloren, nur der erste Term abgeleitet. Alle drei Spiele teilen sich den Polynom-Generator `aufgabePoly(grad)`.
+Dasselbe Konzept für das termweise Ableiten von Polynomfunktionen (f(x) = axⁿ + … + bx + c, Grad 2 bis 6, maximal 3 Summanden) mit Fehlvorstellungs-Distraktoren: Absolutglied bleibt stehen, Exponent nicht erniedrigt, Faktor vergessen, Vorzeichen verloren, nur der erste Term abgeleitet. Alle drei Spiele teilen sich den Polynom-Generator `aufgabePoly()`.
 
 ### 🐍 Polynom-Schlange
-[`Polynom_Schlange.html`](Polynom_Schlange.html) – Ableit-Schlange mit Polynom-Aufgaben: Level Quadratisch/Kubisch/Quartisch/Mix, Pills mit ein- oder zweizeiligen Polynom-Termen und echten hochgestellten Exponenten.
+[`Polynom_Schlange.html`](Polynom_Schlange.html) – Ableit-Schlange mit Polynom-Aufgaben: Aufgaben kommen gemischt (keine Level-Auswahl), Pills mit ein- oder zweizeiligen Polynom-Termen und echten hochgestellten Exponenten.
 
 ### 🏎️ Mathe-Racer: Polynom-Edition
-[`Polynom_Racer.html`](Polynom_Racer.html) – Retrowave-Racer mit vier Polynom-Strecken (Grad 2, 3, 4 und Mix). Vor jedem Tor steht f(x), gelenkt wird in die Spur mit der richtigen Ableitung; die Tore zeichnen Polynome segmentweise mit hochgestellten Exponenten.
+[`Polynom_Racer.html`](Polynom_Racer.html) – Retrowave-Racer mit gemischten Polynomen (Grad 2 bis 6, max. 3 Summanden, keine Strecken-Auswahl). Vor jedem Tor steht f(x), gelenkt wird in die Spur mit der richtigen Ableitung; die Tore zeichnen Polynome segmentweise mit hochgestellten Exponenten.
 
 ### 🃏 Polynom-Dobble
-[`Polynom_Dobble.html`](Polynom_Dobble.html) – Wettkampf-Dobble für 2–3 Spieler:innen an einem iPad, identische Mechanik wie das Ableit-Dobble (f(x) in der Mitte, richtige Ableitung auf der eigenen Karte antippen, falsch getippt = kurz gesperrt), mit Polynom-Themen Grad 2 bis 4.
+[`Polynom_Dobble.html`](Polynom_Dobble.html) – Wettkampf-Dobble für 2–3 Spieler:innen an einem iPad, identische Mechanik wie das Ableit-Dobble (f(x) in der Mitte, richtige Ableitung auf der eigenen Karte antippen, falsch getippt = kurz gesperrt), mit gemischten Polynomen (Grad 2 bis 6, max. 3 Summanden).
 
 ### 🕵️ Graphen-Raten
 [`Graphen_Raten_V1.html`](Graphen_Raten_V1.html) – Hinweis-Eliminationsspiel für 1–3 Spieler:innen (Hotseat am iPad, abwechselnd pro Runde). **Modus „Raten":** 12 Funktionsgraphen liegen als Snippets vor, einer ist heimlich das Ziel; per Button werden Schritt für Schritt Fachbegriff-Hinweise aufgedeckt (Nullstellen, Extremstellen, Wendepunkt, Polstelle, Periode, Amplitude, Symmetrie), falsche Graphen werden angetippt und abgewählt. Punkte = wenige Hinweise = mehr Punkte. **Modus „Bauen":** Ziel-Graph wird verbal beschrieben, die Spielenden tippen den passenden Funktionsterm, Live-Vorschau plottet, Prüfung numerisch an 41 Stellen. **KCGO-Bezug:** E.1 (ganzrationale Funktionen, Betrag, besondere Punkte), E.4 (e-Funktion), E.5 (sin/cos: Periode, Amplitude), Q1.3 (Kurvendiskussion: Nullstellen/Extrema/Wendepunkt), Q2.1 (gebrochenrational: Polstelle). **Anpassen:** Array `FUNCS` oben im `<script>`-Block – jeder Eintrag braucht `term`, `f(x)` und 5 gestufte `hints`.

@@ -172,10 +172,6 @@
     Faktor vergessen, Vorzeichen verloren, nur der erste Term abgeleitet.
   </p>
   <div class="grp">
-    <h2>Thema</h2>
-    <div class="selrow" id="levels"></div>
-  </div>
-  <div class="grp">
     <h2>Spieler:innen (gemeinsam an einem iPad)</h2>
     <div class="selrow" id="counts"></div>
     <div id="names" style="margin-top:10px"></div>
@@ -212,7 +208,6 @@
     return b;
   };
 
-  // ---------- Polynom-Generator: Summenregel (termweises Ableiten) ----------
   // Polynom-Generator: Summenregel (termweises Ableiten)
   // f(x) = a_n x^n + ... + a_1 x + a_0, ganzzahlige Koeffizienten, Grad 2-4
   const PSUP = { '-':'−', '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
@@ -247,20 +242,24 @@
   function polyDeriv(T) {
     return T.map(t => ({ c: t.c * t.e, e: t.e - 1 })).filter(t => t.c !== 0);
   }
-  // Polynom erzeugen: Grad grad, führender Koeffizient ≠ 0, gelegentlich fehlende Terme
-  function genPoly(grad) {
+  // Polynom erzeugen: Grad 2 bis 6, führender Koeffizient ≠ 0, maximal 3 Summanden
+  function genPoly() {
+    const grad = 2 + prnd(5);
     const T = [{ c: psgn() * (Math.random() < 0.3 ? 1 : 2 + prnd(5)), e: grad }];
-    for (let e = grad - 1; e >= 1; e--) {
-      if (Math.random() < 0.22) continue;             // Term fehlt
-      T.push({ c: psgn() * (1 + prnd(9)), e });
+    const nieder = [];                                  // freie Exponenten unter dem Grad
+    for (let e = grad - 1; e >= 0; e--) nieder.push(e);
+    const anzahl = 1 + prnd(2);                         // 1 oder 2 weitere Summanden → 2 bis 3 gesamt
+    const gewaehlt = [];
+    while (gewaehlt.length < anzahl && nieder.length) {
+      gewaehlt.push(nieder.splice(prnd(nieder.length), 1)[0]);
     }
-    if (Math.random() < 0.55) T.push({ c: psgn() * (1 + prnd(9)), e: 0 });
-    if (T.length === 1) T.push({ c: psgn() * (1 + prnd(9)), e: grad - 1 }); // mind. 2 Terme
+    gewaehlt.sort((a, b) => b - a);
+    gewaehlt.forEach(e => T.push({ c: psgn() * (1 + prnd(9)), e }));
     return T;
   }
   // Vollständige Aufgabe mit Distraktoren aus Fehlvorstellungen
-  function aufgabePoly(grad) {
-    const T = genPoly(grad);
+  function aufgabePoly() {
+    const T = genPoly();
     const D = polyDeriv(T);
     const richtig = polyStr(D);
     const orig = polyStr(T);
@@ -288,35 +287,18 @@
     };
   }
   const PMODES = {
-    grad2: () => aufgabePoly(2),
-    grad3: () => aufgabePoly(3),
-    grad4: () => aufgabePoly(4),
-    mix: () => aufgabePoly(2 + prnd(3))
+    poly: () => aufgabePoly()
   };
+
 
   // ---------- Spielzustand ----------
   const PCOLORS = ['#58C4DD', '#FC6255', '#83C167'];
-  const LEVELS = [
-    ['grad2', 'Quadratisch', 'f(x) = ax<sup>2</sup> + bx + c'],
-    ['grad3', 'Kubisch', 'f(x) = ax<sup>3</sup> + … · Grad 3'],
-    ['grad4', 'Quartisch', 'f(x) = ax<sup>4</sup> + … · Grad 4'],
-    ['mix', 'Mix', 'Grad 2 bis 4 gemischt']
-  ];
-  let mode = 'mix', pcount = 3, roundsTotal = 10;
+  let mode = 'poly', pcount = 3, roundsTotal = 10;
   let nameVals = ['', '', ''];
   let players = [], zones = [], centerEl = null, round = 0, current = null, phase = 'idle';
 
   // ---------- Startbildschirm ----------
   function buildStart() {
-    const lv = $('levels');
-    lv.innerHTML = '';
-    LEVELS.forEach(([id, label, ex]) => {
-      const b = document.createElement('button');
-      b.className = 'sel' + (id === mode ? ' on' : '');
-      b.innerHTML = label + '<small>' + ex + '</small>';
-      b.addEventListener('click', () => { mode = id; buildStart(); });
-      lv.appendChild(b);
-    });
     const co = $('counts');
     co.innerHTML = '';
     [2, 3].forEach(n => {
@@ -488,8 +470,7 @@
     const sorted = players.map((p, i) => ({ p: p, i: i })).sort((a, b) => b.p.score - a.p.score);
     const tie = sorted.length > 1 && sorted[0].p.score === sorted[1].p.score;
     $('endTitle').textContent = tie ? 'Gleichstand!' : '🏆 ' + sorted[0].p.name + ' gewinnt!';
-    $('endSub').textContent = roundsTotal + ' Runden, Thema: ' +
-      (LEVELS.find(l => l[0] === mode) || ['','',''])[1];
+    $('endSub').textContent = roundsTotal + ' Runden, Polynome ableiten (Summenregel)';
     const ranks = $('ranks');
     ranks.innerHTML = '';
     const meds = ['🥇', '🥈', '🥉'];
